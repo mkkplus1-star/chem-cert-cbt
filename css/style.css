@@ -925,3 +925,33 @@ body.track-silgi .track-tabs button.on { background: #ffd8a8; color: #6b3b00; }
 .review-item { overflow-wrap: anywhere; }
 .review-ans, .review-exp, .note-item .qtext, .q-text, .option { overflow-wrap: anywhere; }
 .tabs { max-width: 100%; }
+
+/* ---------- 4종목 전환 탭 (위험물기능사 · 위험물산업기사 · 위험물기능장 · 화학분석기사) ---------- */
+.track-tabs {
+  min-width: 0; max-width: 100%;
+  overflow-x: auto; overflow-y: hidden;
+  scrollbar-width: none; -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
+}
+.track-tabs::-webkit-scrollbar { display: none; }
+.track-tabs button { flex: 0 0 auto; white-space: nowrap; }
+
+@media (max-width: 900px) {
+  .topbar-inner {
+    flex-wrap: wrap; height: auto;
+    padding: 8px 14px 0; row-gap: 0; column-gap: 10px;
+  }
+  .track-tabs {
+    order: 3; width: 100%; margin: 2px 0 8px; padding: 3px;
+    justify-content: flex-start;
+  }
+  .track-tabs button { padding: 7px 13px; font-size: 12.5px; }
+  .brand { padding: 0; }
+}
+@media (max-width: 480px) {
+  .track-tabs button { padding: 6px 11px; font-size: 12px; }
+}
+@media (max-width: 390px) {
+  .track-tabs { gap: 3px; }
+  .track-tabs button { padding: 6px 10px; font-size: 11.5px; }
+}

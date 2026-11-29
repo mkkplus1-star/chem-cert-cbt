@@ -1,7 +1,8 @@
 /* =========================================================================
-   화공 자격증 CBT — 위험물기능사 · 화학분석기사 필기 통합 CBT
+   화공 자격증 CBT — 위험물기능사 · 위험물산업기사 · 위험물기능장 · 화학분석기사
    · 실제 공개 기출 회차 모의고사 / 랜덤 실전 모의고사 / 연습 모드
-   · OMR 답안지 · 즉시 채점 · 구간(과목)별 정답률 · 오답노트 · 핵심 암기표
+   · OMR 답안지 · 즉시 채점 · 과목(구간)별 정답률 · 오답노트 · 핵심 암기표
+   · 실기(필답형·작업형) 자가채점 · 실기 오답노트
    ========================================================================= */
 (function () {
   "use strict";
@@ -9,6 +10,8 @@
   /* ---------------------------------------------------------------- 데이터 */
   var ROUNDS = {
     jy: (window.CC_JY_ROUNDS || []).slice(),
+    ng: (window.CC_NG_ROUNDS || []).slice(),
+    gj: (window.CC_GJ_ROUNDS || []).slice(),
     ry: (window.CC_RY_ROUNDS || []).slice()
   };
 
@@ -40,6 +43,20 @@
     { id: 4, name: "4과목 · 화학물질구조 및 표면분석", short: "화학물질구조·표면분석", from: [3] }
   ];
 
+  var SUBJ_NG = [
+    { id: 1, name: "1과목 · 물질의 물리·화학적 성질", short: "물리·화학적 성질" },
+    { id: 2, name: "2과목 · 화재예방과 소화방법", short: "화재예방·소화" },
+    { id: 3, name: "3과목 · 위험물의 성질 및 취급", short: "성질·취급" }
+  ];
+  var SUBJ_GJ = [
+    { id: 1, name: "1과목 · 화재이론 및 화재예방", short: "화재이론" },
+    { id: 2, name: "2과목 · 위험물의 성질 및 제조소등 안전관리", short: "성질·안전관리" },
+    { id: 3, name: "3과목 · 공업경영에 관한 사항", short: "공업경영" }
+  ];
+
+  var SCHED_2027 = { from: "2027-01-05", to: "2027-01-08", label: "2027년 1회 원서접수" };
+  var SCHED_2027_B = { from: "2027-01-18", to: "2027-01-21", label: "2027년 1회 원서접수" };
+
   var CERT = {
     jy: {
       id: "jy", name: "위험물기능사", en: "Craftsman Hazardous Material", mark: "危",
@@ -47,9 +64,50 @@
       subjects: SUBJ_JY, allSubjects: SUBJ_JY, subjectWord: "구간",
       pass: { score: 60, each: 0 },
       passNote: "100점 만점 60점 이상(36문항) · 과락 없음",
-      schedule: { from: "2027-01-05", to: "2027-01-08", label: "2027년 1회 원서접수" },
+      perNote: "위험물기능사는 단일 과목·과락 없음",
+      schedule: SCHED_2027,
       method: "객관식 4지 택일 · 60문항 · 60분",
-      basis: "2025.1.1~2029.12.31 출제기준 · 단일 과목(위험물의 성질 및 안전관리)"
+      basis: "2025.1.1~2029.12.31 출제기준 · 단일 과목(위험물의 성질 및 안전관리)",
+      roundSub: "단일 과목",
+      mockDesc: "전 회차에서 구간별로 고르게 60문항을 뽑아 실전처럼 풉니다.",
+      silgiWork: false,
+      silgiLead: "반응식, 계산, 법령·시설, 소화설비, 성질·품명, 작업형 6개 영역을 영역별·회차별·랜덤으로 풀 수 있습니다.",
+      memoDesc: "유별 지정수량·성질·소화방법·시설 수치를 시험 직전에 훑습니다.",
+      notice: "<b>법령·수치 문항은 출제 당시 기준입니다.</b> 지정수량·시설 수치가 걸린 문항에는 「법령·수치 참고」 배지가 붙습니다. 2024. 7. 31. 시행령 별표 1 개정 이후 달라진 값이 있으니 암기표의 <b>현행 기준</b>을 우선하고 응시 전 국가법령정보센터에서 확인하세요. 2025년 이후 출제기준은 <b>단일 과목(위험물의 성질 및 안전관리)</b>이며 과락이 없습니다."
+    },
+    ng: {
+      id: "ng", name: "위험물산업기사", en: "Industrial Engineer Hazardous Material", mark: "産",
+      rounds: ROUNDS.ng, total: 60, minutes: 90,
+      subjects: SUBJ_NG, allSubjects: SUBJ_NG, subjectWord: "과목",
+      pass: { score: 60, each: 40 },
+      passNote: "평균 60점 이상 + 과목별 40점 이상",
+      perNote: "과목별 40점 미만이면 불합격",
+      schedule: SCHED_2027_B,
+      method: "객관식 4지 택일 · 3과목 60문항 · 90분",
+      basis: "2025년 개편 출제기준 · 3과목(물질의 물리·화학적 성질 / 화재예방과 소화방법 / 위험물의 성질 및 취급)",
+      roundSub: "3과목 60문항",
+      mockDesc: "전 회차에서 3과목별 20문항씩 고르게 뽑아 실전과 같은 60문항을 구성합니다.",
+      silgiWork: false,
+      silgiLead: "반응식, 계산, 법령·시설, 소화설비, 성질·품명 5개 영역을 영역별·회차별·랜덤으로 풀 수 있습니다.",
+      memoDesc: "3과목 핵심(지정수량·성질·소화·시설 수치·계산 공식)을 시험 직전에 훑습니다.",
+      notice: "<b>수록 기출은 2008~2020년 시행 공개 기출 35회차 2,100문항입니다.</b> 필기는 <b>3과목 60문항·90분</b>이며 과목별 40점 미만이면 불합격입니다. 실기는 <b>필답형(위험물 취급 실무, 2시간·100점)</b>으로 치러지고 60점 이상이 합격입니다. 실기 복원 문항은 2023~2024년 시행 회차를 바탕으로 정리했습니다."
+    },
+    gj: {
+      id: "gj", name: "위험물기능장", en: "Master Craftsman Hazardous Material", mark: "匠",
+      rounds: ROUNDS.gj, total: 60, minutes: 60,
+      subjects: SUBJ_GJ, allSubjects: SUBJ_GJ, subjectWord: "과목",
+      pass: { score: 60, each: 0 },
+      passNote: "100점 만점 60점 이상 · 과락 없음",
+      perNote: "기능장은 과락 없이 60점 이상이면 합격",
+      schedule: SCHED_2027,
+      method: "객관식 4지 택일 · 3과목 60문항 · 60분",
+      basis: "3과목(화재이론 및 화재예방 / 위험물의 성질 및 제조소등 안전관리 / 공업경영에 관한 사항)",
+      roundSub: "3과목 60문항",
+      mockDesc: "전 회차에서 3과목별 20문항씩 고르게 뽑아 60문항을 구성합니다.",
+      silgiWork: true,
+      silgiLead: "필답형·작업형 294문항(공개 복원 165 + 회차별 기출 129)을 반응식, 계산, 법령·시설, 소화설비, 성질·품명, 작업형 6개 영역으로 풀 수 있습니다.",
+      memoDesc: "화재이론·성질·시설 수치에 더해 공업경영 공식까지 정리했습니다.",
+      notice: "<b>필기는 공개 기출 8회차(54~61회) 480문항 + 최근 회차 복원 116문항입니다.</b> 복원 회차는 응시자 복원 CBT와 기출풀이 해설을 대조해 정리했고, 실제 시험보다 문항 수가 적습니다. 이미지 보기가 유실된 2문항은 제외했습니다. 실기는 공개 복원 165문항에 회차별 기출 요약(2009~2026년)에서 129문항을 더해 <b>294문항</b>을 수록했습니다. 3과목 공업경영은 생산관리·품질관리·원가·작업관리에서 고르게 출제됩니다."
     },
     ry: {
       id: "ry", name: "화학분석기사", en: "Engineer Chemical Analysis", mark: "분",
@@ -57,17 +115,36 @@
       subjects: SUBJ_RY, allSubjects: SUBJ_RY.concat(SUBJ_RY_OLD), subjectWord: "과목",
       pass: { score: 60, each: 40 },
       passNote: "평균 60점 이상 + 과목별 40점 이상",
-      schedule: { from: "2027-01-18", to: "2027-01-21", label: "2027년 1회 원서접수" },
+      perNote: "과목별 40점 미만이면 불합격",
+      schedule: SCHED_2027_B,
       method: "객관식 4지 택일 · 신 8회차 + 구 22회차 2,560문항",
-      basis: "신 기출은 2020~2022년 시행분(5과목 100문항), 구 기출은 2006~2019년 시행분(4과목 80문항). 2023년 이후는 4과목 80문항·120분"
+      basis: "신 기출은 2020~2022년 시행분(5과목 100문항), 구 기출은 2006~2019년 시행분(4과목 80문항). 2023년 이후는 4과목 80문항·120분",
+      roundSub: "",
+      mockDesc: "수록 기출에서 과목별로 고르게 뽑습니다. 기출 구성(5과목 100문항)과 2023년 이후 출제기준(4과목 80문항) 중 골라 풉니다.",
+      silgiWork: true,
+      silgiLead: "적정·조제, 계산·통계, 분광·구조, 기기분석, 크로마토그래피, 작업형 6개 영역을 영역별·회차별·랜덤으로 풀 수 있습니다.",
+      memoDesc: "기기분석·적정·분광법·통계 공식을 시험 직전에 훑습니다.",
+      notice: "<b>수록 기출은 2020~2022년 시행 8회차(5과목 100문항)와 2006~2019년 시행 구 화학분석기사 22회차(4과목 80문항)입니다.</b> 2023년 이후 출제기준은 <b>4과목 · 80문항 · 120분</b>(화학의 이해와 환경안전관리 / 분석계획수립과 분석화학기초 / 화학물질특성분석 / 화학물질구조 및 표면분석)으로 바뀌었습니다. 실전 모의고사에서 <b>현행 4과목 80문항</b> 구성을 따로 제공합니다."
     }
   };
+  CERT.jy.mocks = ["60문항"];
+  CERT.ng.mocks = ["60문항"];
+  CERT.gj.mocks = ["60문항"];
+  CERT.ry.mocks = ["5과목 100문항", "4과목 80문항"];
+
   Object.keys(CERT).forEach(function (k) {
-    CERT[k].bank = [];
-    CERT[k].rounds.forEach(function (r) {
+    var c = CERT[k];
+    c.bank = [];
+    c.rounds.forEach(function (r) {
+      if (!r.sub) {
+        if (k === "jy") r.sub = "단일 과목";
+        else if (k === "ng") r.sub = "3과목 60문항";
+        else if (k === "gj") r.sub = r.src === "최근 회차 복원" ? "복원 문항" : "3과목 60문항";
+        else r.sub = (r.src && r.src.indexOf("구") >= 0) ? "구 4과목" : "5과목";
+      }
       r.qs.forEach(function (q) {
         q.rid = r.id; q.qid = r.id + "-" + q.n; q.roundLabel = r.label; q.roundShort = r.short;
-        CERT[k].bank.push(q);
+        c.bank.push(q);
       });
     });
   });
@@ -76,10 +153,14 @@
   /* ---------------------------------------------------------------- 실기 데이터 */
   var SILGI = {
     jy: (window.CC_SILGI_JY || []).slice(),
+    ng: (window.CC_SILGI_NG || []).slice(),
+    gj: (window.CC_SILGI_GJ || []).slice(),
     ry: (window.CC_SILGI_RY || []).slice()
   };
   var SILGI_CATS = {
     jy: ["반응식", "계산", "법령·시설", "소화설비", "성질·품명", "작업형"],
+    ng: ["반응식", "계산", "법령·시설", "소화설비", "성질·품명"],
+    gj: ["반응식", "계산", "법령·시설", "소화설비", "성질·품명", "작업형"],
     ry: ["적정·조제", "계산·통계", "분광·구조", "기기분석", "크로마토그래피", "작업형"]
   };
   var SILGI_ICON = {
@@ -197,7 +278,7 @@
   function closeModal() { document.getElementById("modalRoot").innerHTML = ""; }
 
   /* ---------------------------------------------------------------- 저장소 */
-  function wrongAll() { return store(LS_WRONG) || { jy: {}, ry: {} }; }
+  function wrongAll() { return store(LS_WRONG) || {}; }
   function wrongOf(cert) { var w = wrongAll(); return w[cert] || {}; }
   function wrongCount(cert) { return Object.keys(wrongOf(cert)).length; }
   function addWrong(cert, qid) {
@@ -299,19 +380,20 @@
     return Math.round((d - t) / 86400000);
   }
   function renderHome(c) {
-    var jy = CERT.jy, ry = CERT.ry;
     var d = dday(c.schedule.from);
     var best = bestOf(c.id);
     var wc = wrongCount(c.id);
     var roundsN = c.rounds.length, qN = c.bank.length;
+    var totalQ = 0, totalS = 0, certs = Object.keys(CERT);
+    certs.forEach(function (k) { totalQ += CERT[k].bank.length; totalS += (SILGI[k] || []).length; });
 
     var html = "";
     html += '<section class="hero">' +
       '<div class="hero-top"><span class="pill"><span class="dot"></span>2027년 1회 대비 · 필기 CBT</span>' +
-      '<span class="pill">필기 ' + (CERT.jy.bank.length + CERT.ry.bank.length).toLocaleString() + '문항 · 실기 ' + (SILGI.jy.length + SILGI.ry.length) + '문항</span></div>' +
+      '<span class="pill">4종목 필기 ' + totalQ.toLocaleString() + '문항 · 실기 ' + totalS + '문항</span></div>' +
       "<h1>" + c.name + " 필기,<br><em>실제 기출로 OMR까지</em> 한 번에</h1>" +
       '<p class="lead">' + c.rounds.length + "회차 " + qN.toLocaleString() + "문항의 공개 기출을 실제 시험과 같은 OMR 답안지로 풉니다. " +
-      "제출하면 즉시 채점되고 " + (c.id === "jy" ? "구간별" : "과목별") + " 정답률·문항별 해설·오답노트까지 이어집니다.</p>" +
+      "제출하면 즉시 채점되고 " + (c.subjectWord === "구간" ? "구간별" : "과목별") + " 정답률·문항별 해설·오답노트까지 이어집니다.</p>" +
       '<div class="hero-stats">' +
         '<div class="hero-stat"><b>' + roundsN + "</b><span>수록 회차</span></div>" +
         '<div class="hero-stat"><b>' + qN.toLocaleString() + "</b><span>수록 문항</span></div>" +
@@ -321,14 +403,14 @@
 
     /* 종목 전환 */
     html += '<div class="cert-switch">' +
-      certPick(jy) + certPick(ry) +
+      certs.map(function (k) { return certPick(CERT[k]); }).join("") +
       "</div>";
 
-    /* 일정 */
+    /* 일정 (4종목) */
     html += '<div class="sched">' +
-      '<div class="sched-item"><span>위험물기능사 · 2027년 1회 원서접수</span><b>2027. 1. 5(화) ~ 1. 8(금)</b>' +
+      '<div class="sched-item"><span>위험물기능사 · 기능장 · 2027년 1회 원서접수</span><b>2027. 1. 5(화) ~ 1. 8(금)</b>' +
         "<em class=\"" + (dday("2027-01-05") <= 30 ? "hot" : "") + "\">" + ddText("2027-01-05") + "</em></div>" +
-      '<div class="sched-item"><span>화학분석기사 · 2027년 1회 원서접수</span><b>2027. 1. 18(월) ~ 1. 21(목)</b>' +
+      '<div class="sched-item"><span>위험물산업기사 · 화학분석기사 · 2027년 1회 원서접수</span><b>2027. 1. 18(월) ~ 1. 21(목)</b>' +
         "<em class=\"" + (dday("2027-01-18") <= 30 ? "hot" : "") + "\">" + ddText("2027-01-18") + "</em></div>" +
       "</div>";
 
@@ -337,15 +419,12 @@
       "<p>" + c.method + " · " + c.passNote + "</p></div></div>";
     html += '<div class="menu-grid">' +
       menuCard("rounds", "📚", "기출 회차 모의고사", roundsN + "개 회차를 실제 시험 시간(" + c.minutes + "분)으로 풉니다.", roundsN + "회차") +
-      menuCard("mock", "🎯", "실전 랜덤 모의고사", c.id === "jy"
-        ? "전 회차에서 구간별로 고르게 60문항을 뽑아 실전처럼 풉니다."
-        : "기출 구성 그대로 100문항, 또는 2023년 이후 출제기준 4과목 80문항으로 풉니다.", "2가지 구성") +
+      menuCard("mock", "🎯", "실전 랜덤 모의고사", c.mockDesc, c.mocks.length > 1 ? "2가지 구성" : "60문항") +
       menuCard("practice", "✏️", "연습 모드", "회차·" + c.subjectWord + "·오답 범위를 골라 한 문항씩 정답과 해설을 바로 확인합니다.", "즉시 해설") +
-      menuCard("silgi", "✍️", "실기 (필답형)", c.id === "jy"
-        ? "실기 필답형 복원 " + SILGI.jy.length + "문항. 직접 답안을 쓰고 모범답안·채점 키워드로 자가채점합니다."
-        : "실기 필답형·작업형 " + SILGI.ry.length + "문항. 계산·기기분석·작업형 절차를 직접 써 보고 채점합니다.", "자가채점") +
+      menuCard("silgi", "✍️", "실기 (" + (c.silgiWork ? "필답형·작업형" : "필답형") + ")",
+        "실기 " + (SILGI[c.id] || []).length + "문항. 직접 답안을 쓰고 모범답안·채점 키워드로 자가채점합니다.", "자가채점") +
       menuCard("wrong", "🔁", "오답노트", wc ? "저장된 오답 " + wc + "문항을 반복해서 풀어 봅니다." : "틀린 문항이 자동으로 쌓입니다. 시험을 한 번 풀어 보세요.", wc ? wc + "문항" : "비어 있음") +
-      menuCard("memo", "📌", "핵심 암기표", c.id === "jy" ? "유별 지정수량·성질·소화방법·시설 수치를 표로 정리했습니다." : "기기분석·적정·분광법·통계 공식표를 표로 정리했습니다.", "시험 직전") +
+      menuCard("memo", "📌", "핵심 암기표", c.memoDesc, "시험 직전") +
       "</div>";
 
     /* 최근 회차 */
@@ -353,7 +432,7 @@
       '<button class="btn btn-outline btn-sm" type="button" data-act="nav" data-view="rounds">전체 회차 보기 →</button></div>';
     html += '<div class="round-strip">' + c.rounds.slice(0, 8).map(function (r) {
       return '<button type="button" class="round-chip" data-act="start-round" data-round="' + r.id + '">' +
-        "<b>" + esc(r.label.replace("년 ", ".").replace("제", "").replace("회", "")) + "</b>" +
+        "<b>" + esc(r.short ? r.short : r.label.replace("년 ", ".").replace("제", "").replace("회", "")) + "</b>" +
         "<span>" + r.qs.length + "문항</span></button>";
     }).join("") + "</div>";
 
@@ -369,12 +448,6 @@
 
     /* 안내 */
     html += noticeBox(c);
-
-    /* 위험물기능장 상호 링크 */
-    html += '<a class="xlink" href="https://mkkplus1-star.github.io/hazmat-master-cbt/" target="_blank" rel="noopener">' +
-      '<div class="xl-t"><b>위험물기능장 필기·실기 CBT도 있습니다</b>' +
-      "<span>기출 596문항 + 실기 165문항 자가채점 · 같은 제작자가 만든 자매 앱</span></div>" +
-      '<span class="xl-go">열기 →</span></a>';
 
     $main.innerHTML = html;
   }
@@ -400,19 +473,7 @@
   }
   function tile(v, l) { return '<div class="stat-tile"><b>' + v + "</b><span>" + l + "</span></div>"; }
   function noticeBox(c) {
-    if (c.id === "jy") {
-      return '<div class="notice warn"><span class="ico">⚠️</span><div>' +
-        "<b>법령·수치 문항은 출제 당시 기준입니다.</b> 지정수량·시설 수치가 걸린 문항에는 「법령·수치 참고」 배지가 붙습니다. " +
-        "2024. 7. 31. 시행령 별표 1 개정(피크린산·트리니트로톨루엔·테트릴 등) 이후 달라진 값이 있으니, " +
-        "암기표의 <b>현행 기준</b>을 우선하고 응시 전 국가법령정보센터에서 확인하세요. " +
-        "또한 2025년 이후 출제기준은 <b>단일 과목(위험물의 성질 및 안전관리)</b>이며 과락이 없습니다." +
-        "</div></div>";
-    }
-    return '<div class="notice info"><span class="ico">ℹ️</span><div>' +
-      "<b>수록 기출은 2020~2022년 시행 8회차(5과목 100문항)와 2006~2019년 시행 구 화학분석기사 22회차(4과목 80문항)입니다.</b> " +
-      "2023년 이후 출제기준은 <b>4과목 · 80문항 · 120분</b>(화학의 이해와 환경안전관리 / 분석계획수립과 분석화학기초 / " +
-      "화학물질특성분석 / 화학물질구조 및 표면분석)으로 바뀌었습니다. 실전 모의고사에서 <b>현행 4과목 80문항</b> 구성을 따로 제공합니다." +
-      "</div></div>";
+    return '<div class="notice info"><span class="ico">ℹ️</span><div>' + c.notice + "</div></div>";
   }
 
   /* ---------------------------------------------------------------- 회차 목록 */
@@ -420,35 +481,33 @@
     var html = navTabs("rounds");
     html += '<div class="section-head"><div><h2>' + c.name + " 기출 회차</h2>" +
       "<p>" + c.rounds.length + "회차 · " + c.bank.length.toLocaleString() + "문항 · 회차당 " +
-      c.rounds[0].qs.length + "문항 / " + c.minutes + "분</p></div></div>";
+      Math.round(c.bank.length / Math.max(1, c.rounds.length)) + "문항 / " + c.minutes + "분</p></div></div>";
     html += '<div class="round-grid">' + c.rounds.map(function (r) {
       var noex = r.qs.filter(function (q) { return !q.e; }).length;
-      return '<button type="button" class="round-card" data-act="start-round" data-round="' + r.id + '">' +
-        '<span class="rc-top"><b>' + esc(r.label) + "</b><span class=\"rc-date\">" + r.date.replace(/-/g, ".") + "</span></span>" +
-        '<span class="rc-mid">' + r.qs.length + "문항 · " + c.minutes + "분 · " +
-        (c.id === "jy" ? "단일 과목" : (r.src && r.src.indexOf("구") >= 0 ? "구 4과목" : "5과목")) + "</span>" +
+      return '<button type="button" class="round-card' + (r.src === "최근 회차 복원" ? " yt" : "") + '" data-act="start-round" data-round="' + r.id + '">' +
+        '<span class="rc-top"><b>' + esc(r.label) + "</b><span class=\"rc-date\">" + String(r.date || "").replace(/-/g, ".") + "</span></span>" +
+        '<span class="rc-mid">' + r.qs.length + "문항 · " + c.minutes + "분 · " + esc(r.sub || c.roundSub) + "</span>" +
         '<span class="rc-mid">' + (noex ? "해설 " + (r.qs.length - noex) + "문항 제공" : "전 문항 해설 수록") + "</span>" +
         '<span class="rc-go">시험 시작 →</span></button>';
     }).join("") + "</div>";
     html += '<div class="notice"><span class="ico">📄</span><div>모든 문항은 한국산업인력공단(Q-Net) 공개 기출 원문을 전자문제집 CBT(comcbt)에서 그대로 옮겼습니다. ' +
-      "문항 번호·보기 4개·정답·" + (c.id === "jy" ? "구간" : "과목") + " 구분을 회차별로 검증했습니다.</div></div>";
+      "문항 번호·보기 4개·정답·" + (c.subjectWord === "구간" ? "구간" : "과목") + " 구분을 회차별로 검증했습니다. 복원 회차는 공개 기출이 아니므로 문항 수가 실제와 다를 수 있습니다.</div></div>";
     $main.innerHTML = html;
   }
 
   /* ---------------------------------------------------------------- 모의고사 설정 */
   function renderMock(c) {
     var html = navTabs("mock");
-    html += '<div class="section-head"><div><h2>실전 랜덤 모의고사</h2><p>' +
-      (c.id === "jy" ? c.rounds.length + "회차 " + c.bank.length.toLocaleString() + "문항에서 구간별 20문항씩 고르게 뽑아 60문항을 구성합니다."
-        : "수록 기출 " + c.rounds.length + "회차 " + c.bank.length.toLocaleString() + "문항에서 과목별로 고르게 뽑습니다. 기출 구성(5과목 100문항)과 2023년 이후 출제기준(4과목 80문항) 중 골라 풉니다.") +
-      "</p></div></div>";
+    html += '<div class="section-head"><div><h2>실전 랜덤 모의고사</h2><p>' + c.mockDesc + "</p></div></div>";
 
     html += '<div class="setup-grid">';
-    if (c.id === "jy") {
-      html += setupBox("기출 구성 그대로", "60문항 · 60분", "전 회차에서 1~20 / 21~40 / 41~60 구간별 20문항씩", "mock-start", "jy-a", "60문항 시작");
-    } else {
+    if (c.id === "ry") {
       html += setupBox("기출 구성 그대로 (5과목)", "100문항 · 150분", "2020~2022년 신 기출 구성 · 과목별 20문항", "mock-start", "ry-100", "100문항 시작");
       html += setupBox("현행 출제기준 4과목", "80문항 · 120분", "2023년 이후 4과목 체계로 기출 문항을 재배치 · 과목별 20문항", "mock-start", "ry-80", "80문항 시작");
+    } else {
+      html += setupBox("기출 구성 그대로", c.total + "문항 · " + c.minutes + "분",
+        c.subjects.length + "과목별 " + Math.round(c.total / c.subjects.length) + "문항씩 고르게 출제 · " + c.subjects.map(function (s) { return s.short || s.name; }).join(" / "),
+        "mock-start", c.id + "-std", c.total + "문항 시작");
     }
     html += "</div>";
 
@@ -514,31 +573,36 @@
   function buildRandom(cert, mode) {
     var c = CERT[cert];
     var qs = [];
-    if (cert === "jy") {
-      SUBJ_JY.forEach(function (s) {
-        var pool = c.bank.filter(function (q) { return q.s === s.id; });
+    if (cert === "ry") {
+      var newBank = c.bank.filter(function (q) { return q.s >= 1 && q.s <= 5; });
+      if (mode === "ry-80") {
+        var subs = SUBJ_RY_NEW;
+        subs.forEach(function (ns) {
+          var pool = newBank.filter(function (q) { return ns.from.indexOf(q.s) >= 0; });
+          var picked = shuffle(pool).slice(0, 20).map(function (q) {
+            var o = {}; for (var k in q) o[k] = q[k];
+            o.ms = ns.id; return o;
+          });
+          qs = qs.concat(picked);
+        });
+        return { qs: qs, subjects: subs, minutes: 120, title: "현행 4과목 모의고사 (80문항)" };
+      }
+      SUBJ_RY.forEach(function (s) {
+        var pool = newBank.filter(function (q) { return q.s === s.id; });
         qs = qs.concat(shuffle(pool).slice(0, 20));
       });
-      return { qs: qs, subjects: SUBJ_JY, minutes: 60, title: "실전 랜덤 모의고사 (60문항)" };
+      return { qs: qs, subjects: SUBJ_RY, minutes: 150, title: "실전 랜덤 모의고사 (100문항)" };
     }
-    var newBank = c.bank.filter(function (q) { return q.s >= 1 && q.s <= 5; });
-    if (mode === "ry-80") {
-      var subs = SUBJ_RY_NEW;
-      subs.forEach(function (ns) {
-        var pool = newBank.filter(function (q) { return ns.from.indexOf(q.s) >= 0; });
-        var picked = shuffle(pool).slice(0, 20).map(function (q) {
-          var o = {}; for (var k in q) o[k] = q[k];
-          o.ms = ns.id; return o;
-        });
-        qs = qs.concat(picked);
-      });
-      return { qs: qs, subjects: subs, minutes: 120, title: "현행 4과목 모의고사 (80문항)" };
-    }
-    SUBJ_RY.forEach(function (s) {
-      var pool = newBank.filter(function (q) { return q.s === s.id; });
-      qs = qs.concat(shuffle(pool).slice(0, 20));
+
+    /* 위험물 3종목 · 화학분석기사(기본): 과목(구간)별 동일 문항 수로 고르게 추출 */
+    var per = Math.round(c.total / c.subjects.length);
+    c.subjects.forEach(function (s) {
+      var pool = c.bank.filter(function (q) { return q.s === s.id; });
+      qs = qs.concat(shuffle(pool).slice(0, per));
     });
-    return { qs: qs, subjects: SUBJ_RY, minutes: 150, title: "실전 랜덤 모의고사 (100문항)" };
+    qs = shuffle(qs);
+    return { qs: qs, subjects: c.subjects, minutes: c.minutes,
+             title: "실전 랜덤 모의고사 (" + qs.length + "문항)" };
   }
 
   function startMock(mode) {
@@ -748,8 +812,8 @@
         "</div></div></div>";
 
     /* 과목/구간별 */
-    html += '<div class="panel"><h3>' + (c.id === "jy" ? "구간별 정답률" : "과목별 정답률") +
-      '<span class="sub">' + (c.id === "jy" ? "위험물기능사는 단일 과목·과락 없음" : "과목별 40점 미만이면 불합격") + "</span></h3>";
+    html += '<div class="panel"><h3>' + (c.subjectWord === "구간" ? "구간별 정답률" : "과목별 정답률") +
+      '<span class="sub">' + c.perNote + "</span></h3>";
     e.subjects.forEach(function (s) {
       var p = r.per[s.id] || { ok: 0, n: 0 };
       var val = pct(p.ok, p.n);
@@ -817,8 +881,8 @@
               esc(r.short) + ' <span class="n">' + r.qs.length + "</span></button>";
           }).join("") +
         "</div></div>" +
-      '<div class="setup-box"><h4>' + (c.id === "jy" ? "구간" : "과목") + " 범위</h4>" +
-        '<p class="hint">' + (c.id === "jy" ? "문항 번호 20문항 단위 구간입니다." : "과목별로 골라 풉니다.") + "</p>" +
+      '<div class="setup-box"><h4>' + (c.subjectWord === "구간" ? "구간" : "과목") + " 범위</h4>" +
+        '<p class="hint">' + (c.subjectWord === "구간" ? "문항 번호 20문항 단위 구간입니다." : "과목별로 골라 풉니다.") + "</p>" +
         '<div class="chips" data-group="subj">' +
           '<button type="button" class="chip on" data-act="p-filter" data-group="subj" data-value="all">전체</button>' +
           (c.allSubjects || c.subjects).map(function (s) {
@@ -974,7 +1038,7 @@
   }
 
   /* ---------------------------------------------------------------- 실기 저장소 */
-  function silgiRecAll() { return store(LS_SILGI) || { jy: {}, ry: {} }; }
+  function silgiRecAll() { return store(LS_SILGI) || {}; }
   function silgiRecOf(cert) { var r = silgiRecAll(); return r[cert] || {}; }
   function recordSilgi(cert, item, grade, pts, my) {
     var all = silgiRecAll();
@@ -1035,16 +1099,14 @@
         '<span class="rc-mid">실기 필답형 복원 문항 전체</span>' +
         '<span class="rc-go">응시하기 →</span></button>';
     }).join("");
-    var isWork = c.id === "ry";
+    var isWork = !!c.silgiWork;
 
     var html = navTabs("silgi");
     html += '<section class="hero silgi">' +
       '<div class="hero-top"><span class="pill"><span class="dot"></span>' + esc(c.name) + ' 실기 대비</span>' +
         '<span class="pill">' + (isWork ? "필답형 + 작업형 " : "필답형 ") + bank.length + '문항</span></div>' +
       '<h1>직접 써 보고,<br><em>모범답안으로 채점하는 실기</em></h1>' +
-      '<p class="lead">답안을 타이핑하고 모범답안·채점 키워드와 비교해 스스로 채점합니다. ' +
-        (isWork ? "적정·조제, 계산·통계, 분광·구조, 기기분석, 크로마토그래피, 작업형 6개 영역" : "반응식, 계산, 법령·시설, 소화설비, 성질·품명, 작업형 6개 영역") +
-        '을 영역별·회차별·랜덤으로 풀 수 있습니다.</p>' +
+      '<p class="lead">답안을 타이핑하고 모범답안·채점 키워드와 비교해 스스로 채점합니다. ' + c.silgiLead + '</p>' +
       '<div class="hero-stats">' +
         '<div class="hero-stat"><b>' + bank.length + '</b><span>실기 문항</span></div>' +
         '<div class="hero-stat"><b>6영역</b><span>영역별 풀이</span></div>' +
@@ -1075,9 +1137,13 @@
         '<div class="memo-card"><h4>3. 자가채점</h4><ul><li>맞음(100 %)·부분점수(50 %)·틀림(0 %) 중 선택합니다.</li><li>틀린 문항은 <b>실기 오답노트</b>에 자동 저장됩니다.</li></ul></div>' +
         '<div class="memo-card"><h4>4. 배점 합산</h4><ul><li>문항 배점 합계로 60점 합격 기준을 판정합니다.</li><li>실제 실기는 100점 만점 60점 이상입니다.</li></ul></div>' +
       '</div>' +
-      '<div class="memo-note">※ ' + (isWork
+      '<div class="memo-note">※ ' + (c.id === "ry"
         ? '실기 필답형은 공식 문제지가 공개되지 않아 공개 복원 문항과 응시 후기를 바탕으로 재구성했습니다. 작업형은 큐넷 공개문제(흡광광도법에 의한 인산전량 정량분석)의 과제·요구사항을 기준으로 정리했습니다.'
-        : '실기 필답형은 공식 문제지가 공개되지 않아 공개 복원 문항(2025년 제1~3회)과 출제 유형을 바탕으로 재구성했습니다. 수치는 현행 법령 기준입니다.') +
+        : c.id === "ng"
+          ? '실기 필답형은 공식 문제지가 공개되지 않아 공개 복원 CBT 문항(2023년 제4회, 2024년 제1~3회)을 바탕으로 재구성했습니다. 모범답안·해설은 현행 법령 기준이며, 실제 문구와 100% 같지 않을 수 있습니다.'
+          : c.id === "gj"
+            ? '실기 필답형은 공개 복원 문항(제73~78회)과 출제 유형을 바탕으로 재구성했습니다. 작업형은 큐넷 공개문제와 현장 절차를 기준으로 정리했습니다. 수치는 2024년 이후 개정 법령 기준입니다.'
+            : '실기 필답형은 공식 문제지가 공개되지 않아 공개 복원 문항(2025년 제1~3회)과 출제 유형을 바탕으로 재구성했습니다. 수치는 현행 법령 기준입니다.') +
       '</div></div>';
 
     html += '<div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap">' +
@@ -1093,7 +1159,7 @@
     var bank = SILGI[cert] || [];
     var list;
     if (queue) list = queue.slice();
-    else if (cat === "all") list = shuffle(bank).slice(0, count || (cert === "ry" ? 15 : 20));
+    else if (cat === "all") list = shuffle(bank).slice(0, count || (CERT[cert].silgiWork ? 15 : 20));
     else list = shuffle(bank.filter(function (x) { return x.cat === cat; }));
     if (!list.length) { toast("출제할 문제가 없습니다."); return; }
     S.silgi = { queue: list, index: 0, revealed: false, text: "", results: {}, cat: cat || "all" };
@@ -1259,9 +1325,7 @@
     var notes = (window.CC_NOTES || {})[c.id] || [];
     var idx = Math.min(S.memo[c.id] || 0, notes.length - 1);
     var html = navTabs("memo");
-    html += '<div class="section-head"><div><h2>핵심 암기표</h2><p>' +
-      (c.id === "jy" ? "유별 지정수량·성질·소화방법·시설 수치를 시험 직전에 훑습니다." : "기기분석·적정·분광법·통계 공식을 시험 직전에 훑습니다.") +
-      "</p></div></div>";
+    html += '<div class="section-head"><div><h2>핵심 암기표</h2><p>' + c.memoDesc + "</p></div></div>";
     if (!notes.length) { $main.innerHTML = html + '<div class="empty-state"><h3>암기표를 불러오지 못했습니다</h3></div>'; return; }
     html += '<div class="tabs memo-tabs">' + notes.map(function (n, i) {
       return '<button type="button" class="tab' + (i === idx ? " on" : "") + '" data-act="memo-tab" data-i="' + i + '">' + esc(n.title) + "</button>";
@@ -1507,6 +1571,6 @@
   document.getElementById("homeBtn").addEventListener("click", function () { go("home"); });
 
   var saved = store(LS_CERT);
-  S.cert = (saved === "jy" || saved === "ry") ? saved : "jy";
+  S.cert = CERT[saved] ? saved : "jy";
   render();
 })();
