@@ -617,6 +617,24 @@
     return html;
   }
 
+  var AFF_DISCLOSURE_BAR = "이 페이지는 쿠팡 파트너스 활동의 일환으로 일정액의 수수료를 제공받습니다.";
+
+  /* 채점 결과·오답노트 상단에 붙는 슬림 추천 바 (풀이 중에는 노출하지 않음) */
+  function affiliateBar(c) {
+    var own = AFF[c.id] || [];
+    var items = own.concat([AFF_CALC]);
+    return '<section class="aff-bar" aria-label="합격 대비 추천">' +
+      '<span class="aff-bar-tag">추천</span>' +
+      items.map(function (it) {
+        return '<a class="aff-bar-item" href="' + it.u + '" target="_blank" rel="noopener noreferrer sponsored">' +
+          '<b>' + esc(it.t) + '</b>' +
+          '<span class="aff-bar-sub">' + esc(it.s) + '</span>' +
+          '<span class="aff-bar-go">쿠팡 →</span></a>';
+      }).join("") +
+      '<p class="aff-bar-disc">' + AFF_DISCLOSURE_BAR + '</p>' +
+      "</section>";
+  }
+
   function noticeBox(c) {
     return '<div class="notice info"><span class="ico">ℹ️</span><div>' + c.notice + "</div></div>";
   }
@@ -956,6 +974,9 @@
           "<div><b>" + pct(r.correct, r.total) + "%</b><span>정답률</span></div>" +
         "</div></div></div>";
 
+    /* 제휴 추천 바 — 점수 요약 바로 아래(슬림) */
+    html += affiliateBar(c);
+
     /* 과목/구간별 */
     html += '<div class="panel"><h3>' + (c.subjectWord === "구간" ? "구간별 정답률" : "과목별 정답률") +
       '<span class="sub">' + c.perNote + "</span></h3>";
@@ -1004,9 +1025,6 @@
         '<button class="btn btn-outline btn-sm review-toggle" type="button" data-act="review-toggle" data-i="' + i + '">해설 보기</button>' +
         "</div>";
     }).join("") + "</div>";
-
-    /* 제휴 추천 (결과·채점 화면) */
-    html += affiliateBlock(c);
 
     $main.innerHTML = html;
   }
@@ -1160,6 +1178,9 @@
       (ids.length ? '<div style="display:flex;gap:8px"><button class="btn btn-dark btn-sm" type="button" data-act="solve-wrong-list">전체 다시 풀기</button>' +
       '<button class="btn btn-danger btn-sm" type="button" data-act="wrong-clear">전체 삭제</button></div>' : "") + "</div>";
 
+    /* 제휴 추천 바 — 오답노트 상단 요약 아래(슬림) */
+    html += affiliateBar(c);
+
     if (!ids.length) {
       html += '<div class="empty-state"><div class="big">🔁</div><h3>오답노트가 비어 있습니다</h3>' +
         "<p>모의고사를 풀면 틀린 문항이 여기에 자동으로 쌓입니다.</p>" +
@@ -1181,7 +1202,6 @@
           "</div></div></div>";
       }).join("");
     }
-    html += affiliateBlock(c);
     $main.innerHTML = html;
   }
 
@@ -1393,6 +1413,7 @@
   function renderSilgiResult() {
     var s = S.silgi;
     if (!s) { S.view = "silgi"; render(); return; }
+    var c = CERT[S.cert];
     var total = 0, got = 0, full = 0, part = 0, none = 0;
     s.queue.forEach(function (it, i) {
       total += it.pts;
@@ -1412,6 +1433,7 @@
         '<div class="result-kpis"><div><b>' + full + '</b><span>맞음</span></div><div><b>' + part + '</b><span>부분점수</span></div>' +
           '<div><b>' + none + '</b><span>틀림</span></div><div><b>' + score + '점</b><span>환산 점수</span></div></div>' +
       '</div></div>';
+    html += affiliateBar(c);
     html += '<div class="panel" style="display:flex;gap:8px;flex-wrap:wrap">' +
       '<button class="btn btn-primary" type="button" data-act="s-retry-wrong">틀린 문항 다시 풀기</button>' +
       '<button class="btn btn-outline" type="button" data-act="s-home">실기 홈으로</button>' +
@@ -1424,6 +1446,7 @@
     var html = navTabs("silgi");
     html += '<div class="section-head"><div><h2>실기 오답노트 <span style="color:var(--blue)">' + list.length + '</span></h2>' +
       '<p>자가채점에서 틀림·부분점수로 기록한 문항이 모입니다. 브라우저에만 저장됩니다.</p></div></div>';
+    html += affiliateBar(c);
     if (!list.length) {
       html += '<div class="empty-state"><div class="big">↺</div><h3>기록된 실기 오답이 없습니다</h3>' +
         '<p>실기 문제를 풀고 자가채점하면 여기에 저장됩니다.</p>' +
