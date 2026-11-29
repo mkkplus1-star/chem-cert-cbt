@@ -854,6 +854,12 @@ body.track-silgi .track-tabs button.on { background: #ffd8a8; color: #6b3b00; }
 .cert-pick.ry .ci { background: #eefaf5; color: #0b7a55; }
 .cert-pick .ct { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .cert-pick .ct b { font-size: 15.5px; font-weight: 800; letter-spacing: -.02em; }
+.cert-pick .ct b .rf {
+  display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 6px;
+  font-style: normal; font-size: 10.5px; font-weight: 800; letter-spacing: 0;
+  color: #0b7a55; background: #eefaf5; border: 1px solid #bfe8d9; vertical-align: 1px;
+  white-space: nowrap;
+}
 .cert-pick .ct span { font-size: 12px; color: var(--muted); }
 .cert-pick .cnt { margin-left: auto; font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; }
 .cert-pick.on .cnt { color: var(--blue); }
