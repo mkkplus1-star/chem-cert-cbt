@@ -26,6 +26,13 @@
   ];
 
   /* 2023년 이후 화학분석기사 출제기준(4과목 × 20문항 = 80문항) 재배치 */
+  var SUBJ_RY_OLD = [
+    { id: 6, name: "구 1과목 · 일반화학", short: "일반화학" },
+    { id: 7, name: "구 2과목 · 분석화학", short: "분석화학" },
+    { id: 8, name: "구 3과목 · 기기분석I", short: "기기분석I" },
+    { id: 9, name: "구 4과목 · 기기분석II", short: "기기분석II" }
+  ];
+
   var SUBJ_RY_NEW = [
     { id: 1, name: "1과목 · 화학의 이해와 환경안전관리", short: "화학의 이해·환경안전", from: [5] },
     { id: 2, name: "2과목 · 분석계획수립과 분석화학기초", short: "분석계획·분석화학기초", from: [1, 4] },
@@ -37,7 +44,7 @@
     jy: {
       id: "jy", name: "위험물기능사", en: "Craftsman Hazardous Material", mark: "危",
       rounds: ROUNDS.jy, total: 60, minutes: 60,
-      subjects: SUBJ_JY, subjectWord: "구간",
+      subjects: SUBJ_JY, allSubjects: SUBJ_JY, subjectWord: "구간",
       pass: { score: 60, each: 0 },
       passNote: "100점 만점 60점 이상(36문항) · 과락 없음",
       schedule: { from: "2027-01-05", to: "2027-01-08", label: "2027년 1회 원서접수" },
@@ -47,12 +54,12 @@
     ry: {
       id: "ry", name: "화학분석기사", en: "Engineer Chemical Analysis", mark: "분",
       rounds: ROUNDS.ry, total: 100, minutes: 150,
-      subjects: SUBJ_RY, subjectWord: "과목",
+      subjects: SUBJ_RY, allSubjects: SUBJ_RY.concat(SUBJ_RY_OLD), subjectWord: "과목",
       pass: { score: 60, each: 40 },
       passNote: "평균 60점 이상 + 과목별 40점 이상",
       schedule: { from: "2027-01-18", to: "2027-01-21", label: "2027년 1회 원서접수" },
-      method: "객관식 4지 택일 · 2020~2022년 시행 100문항 · 150분",
-      basis: "수록 기출은 2020~2022년 시행분(5과목 100문항). 2023년 이후는 4과목 80문항·120분"
+      method: "객관식 4지 택일 · 신 8회차 + 구 22회차 2,560문항",
+      basis: "신 기출은 2020~2022년 시행분(5과목 100문항), 구 기출은 2006~2019년 시행분(4과목 80문항). 2023년 이후는 4과목 80문항·120분"
     }
   };
   Object.keys(CERT).forEach(function (k) {
@@ -66,9 +73,38 @@
   });
 
   /* ---------------------------------------------------------------- 상태 */
+  /* ---------------------------------------------------------------- 실기 데이터 */
+  var SILGI = {
+    jy: (window.CC_SILGI_JY || []).slice(),
+    ry: (window.CC_SILGI_RY || []).slice()
+  };
+  var SILGI_CATS = {
+    jy: ["반응식", "계산", "법령·시설", "소화설비", "성질·품명", "작업형"],
+    ry: ["적정·조제", "계산·통계", "분광·구조", "기기분석", "크로마토그래피", "작업형"]
+  };
+  var SILGI_ICON = {
+    "반응식": "≡", "계산": "∑", "법령·시설": "§", "소화설비": "◈", "성질·품명": "◆",
+    "적정·조제": "⚗", "계산·통계": "∑", "분광·구조": "▤", "기기분석": "⚙",
+    "크로마토그래피": "⊟", "작업형": "⌬"
+  };
+  var SILGI_DESC = {
+    "반응식": "제1~6류 대표 물질의 연소·분해·물 반응식을 완성합니다.",
+    "계산": "지정수량 배수, 방유제, 탱크 내용적, 소요단위, 소화약제량을 계산합니다.",
+    "법령·시설": "안전거리·보유공지·통기관·저장소 기준 숫자를 확인합니다.",
+    "소화설비": "적응성, 분말·포 소화약제, 화재 급수 표시를 정리합니다.",
+    "성질·품명": "위험등급·품명·인화점·비중으로 물질을 식별합니다.",
+    "작업형": "작업 전 안전조치와 현장 실무 절차를 점검합니다.",
+    "적정·조제": "산·염기 적정, EDTA·산화환원 적정, 표준용액 조제를 계산합니다.",
+    "계산·통계": "농도 환산, 신뢰구간, 검량선, 유효숫자를 다룹니다.",
+    "분광·구조": "UV-Vis·AAS·IR·NMR 스펙트럼으로 구조와 농도를 해석합니다.",
+    "기기분석": "원자화·광원·검출기·열분석 등 기기의 원리와 구성을 확인합니다.",
+    "크로마토그래피": "GC·HPLC의 컬럼·검출기·분리 파라미터를 정리합니다."
+  };
+
   var LS_CERT = "cc.cert.v1";
   var LS_WRONG = "cc.wrong.v1";
   var LS_HIST = "cc.hist.v1";
+  var LS_SILGI = "cc.silgi.v1";
 
   var S = {
     cert: "jy",
@@ -76,6 +112,8 @@
     exam: null,
     result: null,
     practice: null,
+    silgi: null,
+    silgiResult: null,
     memo: { jy: 0, ry: 0 },
     tick: null
   };
@@ -96,6 +134,9 @@
     });
   }
   function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function nl2br(s) {
+    return esc(s).replace(/\n/g, "<br>");
+  }
   function hms(sec) {
     sec = Math.max(0, Math.round(sec));
     var m = Math.floor(sec / 60), s = sec % 60;
@@ -195,7 +236,7 @@
     if (S.exam && !S.exam.done) { toast("시험 중에는 종목을 바꿀 수 없습니다."); return; }
     S.cert = id;
     S.view = "home";
-    S.exam = null; S.result = null; S.practice = null;
+    S.exam = null; S.result = null; S.practice = null; S.silgi = null; S.silgiResult = null;
     stopTimer(); $timer.classList.add("hidden");
     store(LS_CERT, id);
     render();
@@ -224,7 +265,12 @@
       b.classList.toggle("on", b.getAttribute("data-cert") === S.cert);
     });
     window.scrollTo({ top: 0, behavior: "auto" });
+    document.body.classList.toggle("track-silgi", S.view === "silgi" || S.view === "s-exam" || S.view === "s-result" || S.view === "s-notes");
     if (S.view === "home") renderHome(c);
+    else if (S.view === "silgi") renderSilgi(c);
+    else if (S.view === "s-exam") renderSilgiExam();
+    else if (S.view === "s-result") renderSilgiResult();
+    else if (S.view === "s-notes") renderSilgiNotes(c);
     else if (S.view === "rounds") renderRounds(c);
     else if (S.view === "mock") renderMock(c);
     else if (S.view === "exam") renderExam();
@@ -239,7 +285,7 @@
     var wc = wrongCount(S.cert);
     var items = [
       ["home", "홈"], ["rounds", "기출 회차"], ["mock", "실전 모의고사"],
-      ["practice", "연습"], ["wrong", "오답노트" + (wc ? " " + wc : "")], ["memo", "암기표"]
+      ["practice", "연습"], ["silgi", "실기"], ["wrong", "오답노트" + (wc ? " " + wc : "")], ["memo", "암기표"]
     ];
     return '<div class="tabs" role="tablist">' + items.map(function (it) {
       return '<button type="button" class="tab' + (active === it[0] ? " on" : "") + '" data-act="nav" data-view="' + it[0] + '">' + it[1] + "</button>";
@@ -262,7 +308,7 @@
     var html = "";
     html += '<section class="hero">' +
       '<div class="hero-top"><span class="pill"><span class="dot"></span>2027년 1회 대비 · 필기 CBT</span>' +
-      '<span class="pill">공개 기출 원문 수록</span></div>' +
+      '<span class="pill">필기 ' + (CERT.jy.bank.length + CERT.ry.bank.length).toLocaleString() + '문항 · 실기 ' + (SILGI.jy.length + SILGI.ry.length) + '문항</span></div>' +
       "<h1>" + c.name + " 필기,<br><em>실제 기출로 OMR까지</em> 한 번에</h1>" +
       '<p class="lead">' + c.rounds.length + "회차 " + qN.toLocaleString() + "문항의 공개 기출을 실제 시험과 같은 OMR 답안지로 풉니다. " +
       "제출하면 즉시 채점되고 " + (c.id === "jy" ? "구간별" : "과목별") + " 정답률·문항별 해설·오답노트까지 이어집니다.</p>" +
@@ -295,6 +341,9 @@
         ? "전 회차에서 구간별로 고르게 60문항을 뽑아 실전처럼 풉니다."
         : "기출 구성 그대로 100문항, 또는 2023년 이후 출제기준 4과목 80문항으로 풉니다.", "2가지 구성") +
       menuCard("practice", "✏️", "연습 모드", "회차·" + c.subjectWord + "·오답 범위를 골라 한 문항씩 정답과 해설을 바로 확인합니다.", "즉시 해설") +
+      menuCard("silgi", "✍️", "실기 (필답형)", c.id === "jy"
+        ? "실기 필답형 복원 " + SILGI.jy.length + "문항. 직접 답안을 쓰고 모범답안·채점 키워드로 자가채점합니다."
+        : "실기 필답형·작업형 " + SILGI.ry.length + "문항. 계산·기기분석·작업형 절차를 직접 써 보고 채점합니다.", "자가채점") +
       menuCard("wrong", "🔁", "오답노트", wc ? "저장된 오답 " + wc + "문항을 반복해서 풀어 봅니다." : "틀린 문항이 자동으로 쌓입니다. 시험을 한 번 풀어 보세요.", wc ? wc + "문항" : "비어 있음") +
       menuCard("memo", "📌", "핵심 암기표", c.id === "jy" ? "유별 지정수량·성질·소화방법·시설 수치를 표로 정리했습니다." : "기기분석·적정·분광법·통계 공식표를 표로 정리했습니다.", "시험 직전") +
       "</div>";
@@ -360,7 +409,7 @@
         "</div></div>";
     }
     return '<div class="notice info"><span class="ico">ℹ️</span><div>' +
-      "<b>수록 기출은 2020~2022년 시행분입니다.</b> 당시에는 5과목 · 100문항 · 150분이었고, " +
+      "<b>수록 기출은 2020~2022년 시행 8회차(5과목 100문항)와 2006~2019년 시행 구 화학분석기사 22회차(4과목 80문항)입니다.</b> " +
       "2023년 이후 출제기준은 <b>4과목 · 80문항 · 120분</b>(화학의 이해와 환경안전관리 / 분석계획수립과 분석화학기초 / " +
       "화학물질특성분석 / 화학물질구조 및 표면분석)으로 바뀌었습니다. 실전 모의고사에서 <b>현행 4과목 80문항</b> 구성을 따로 제공합니다." +
       "</div></div>";
@@ -377,7 +426,7 @@
       return '<button type="button" class="round-card" data-act="start-round" data-round="' + r.id + '">' +
         '<span class="rc-top"><b>' + esc(r.label) + "</b><span class=\"rc-date\">" + r.date.replace(/-/g, ".") + "</span></span>" +
         '<span class="rc-mid">' + r.qs.length + "문항 · " + c.minutes + "분 · " +
-        (c.id === "jy" ? "단일 과목" : "5과목") + "</span>" +
+        (c.id === "jy" ? "단일 과목" : (r.src && r.src.indexOf("구") >= 0 ? "구 4과목" : "5과목")) + "</span>" +
         '<span class="rc-mid">' + (noex ? "해설 " + (r.qs.length - noex) + "문항 제공" : "전 문항 해설 수록") + "</span>" +
         '<span class="rc-go">시험 시작 →</span></button>';
     }).join("") + "</div>";
@@ -390,15 +439,15 @@
   function renderMock(c) {
     var html = navTabs("mock");
     html += '<div class="section-head"><div><h2>실전 랜덤 모의고사</h2><p>' +
-      (c.id === "jy" ? "8회차 480문항에서 구간별 20문항씩 고르게 뽑아 60문항을 구성합니다."
-        : "기출 구성(5과목 100문항)과 2023년 이후 출제기준(4과목 80문항) 중 골라 풉니다.") +
+      (c.id === "jy" ? c.rounds.length + "회차 " + c.bank.length.toLocaleString() + "문항에서 구간별 20문항씩 고르게 뽑아 60문항을 구성합니다."
+        : "수록 기출 " + c.rounds.length + "회차 " + c.bank.length.toLocaleString() + "문항에서 과목별로 고르게 뽑습니다. 기출 구성(5과목 100문항)과 2023년 이후 출제기준(4과목 80문항) 중 골라 풉니다.") +
       "</p></div></div>";
 
     html += '<div class="setup-grid">';
     if (c.id === "jy") {
       html += setupBox("기출 구성 그대로", "60문항 · 60분", "전 회차에서 1~20 / 21~40 / 41~60 구간별 20문항씩", "mock-start", "jy-a", "60문항 시작");
     } else {
-      html += setupBox("기출 구성 그대로 (5과목)", "100문항 · 150분", "2020~2022년 시행 기출 구성 · 과목별 20문항", "mock-start", "ry-100", "100문항 시작");
+      html += setupBox("기출 구성 그대로 (5과목)", "100문항 · 150분", "2020~2022년 신 기출 구성 · 과목별 20문항", "mock-start", "ry-100", "100문항 시작");
       html += setupBox("현행 출제기준 4과목", "80문항 · 120분", "2023년 이후 4과목 체계로 기출 문항을 재배치 · 과목별 20문항", "mock-start", "ry-80", "80문항 시작");
     }
     html += "</div>";
@@ -410,6 +459,8 @@
         "2과목 분석계획수립과 분석화학기초 ← 기존 1과목 화학분석 과정관리 + 4과목 시험법 밸리데이션<br>" +
         "3과목 화학물질특성분석 ← 기존 2과목 · 4과목 화학물질구조 및 표면분석 ← 기존 3과목<br>" +
         "기출에 없는 신규 범위(일반화학·표면분석 일부)는 포함되지 않으므로, 실제 시험 범위는 큐넷 출제기준으로 확인하세요." +
+        "<br><br><b>랜덤 모의고사는 신 기출(2020~2022년 8회차 · 5과목 800문항)에서 과목별로 고르게 뽑습니다.</b> " +
+        "구 화학분석기사 22회차(4과목 80문항)는 회차 목록·연습 모드·오답노트에서 풀 수 있습니다." +
         "</div></div>";
     }
 
@@ -456,7 +507,7 @@
     var qs = r.qs.map(function (q) { return q; });
     startExam({
       mode: "round", title: r.label + " 기출",
-      qs: qs, minutes: c.minutes, subjects: c.subjects
+      qs: qs, minutes: c.minutes, subjects: r.subs || c.subjects
     });
   }
 
@@ -470,10 +521,11 @@
       });
       return { qs: qs, subjects: SUBJ_JY, minutes: 60, title: "실전 랜덤 모의고사 (60문항)" };
     }
+    var newBank = c.bank.filter(function (q) { return q.s >= 1 && q.s <= 5; });
     if (mode === "ry-80") {
       var subs = SUBJ_RY_NEW;
       subs.forEach(function (ns) {
-        var pool = c.bank.filter(function (q) { return ns.from.indexOf(q.s) >= 0; });
+        var pool = newBank.filter(function (q) { return ns.from.indexOf(q.s) >= 0; });
         var picked = shuffle(pool).slice(0, 20).map(function (q) {
           var o = {}; for (var k in q) o[k] = q[k];
           o.ms = ns.id; return o;
@@ -483,7 +535,7 @@
       return { qs: qs, subjects: subs, minutes: 120, title: "현행 4과목 모의고사 (80문항)" };
     }
     SUBJ_RY.forEach(function (s) {
-      var pool = c.bank.filter(function (q) { return q.s === s.id; });
+      var pool = newBank.filter(function (q) { return q.s === s.id; });
       qs = qs.concat(shuffle(pool).slice(0, 20));
     });
     return { qs: qs, subjects: SUBJ_RY, minutes: 150, title: "실전 랜덤 모의고사 (100문항)" };
@@ -769,7 +821,7 @@
         '<p class="hint">' + (c.id === "jy" ? "문항 번호 20문항 단위 구간입니다." : "과목별로 골라 풉니다.") + "</p>" +
         '<div class="chips" data-group="subj">' +
           '<button type="button" class="chip on" data-act="p-filter" data-group="subj" data-value="all">전체</button>' +
-          c.subjects.map(function (s) {
+          (c.allSubjects || c.subjects).map(function (s) {
             return '<button type="button" class="chip" data-act="p-filter" data-group="subj" data-value="' + s.id + '">' + esc(s.short || s.name) + "</button>";
           }).join("") +
         "</div>" +
@@ -828,7 +880,8 @@
     var picked = p.picked[p.idx];
     var revealed = p.revealed[p.idx];
     var subj = null;
-    for (var i = 0; i < c.subjects.length; i++) if (c.subjects[i].id === q.s) subj = c.subjects[i];
+    var subjList = c.allSubjects || c.subjects;
+    for (var i = 0; i < subjList.length; i++) if (subjList[i].id === q.s) subj = subjList[i];
 
     var html = '<div class="practice-top">' +
       '<button class="btn btn-outline btn-sm" type="button" data-act="p-exit">← 범위 설정</button>' +
@@ -918,6 +971,287 @@
       }).join("");
     }
     $main.innerHTML = html;
+  }
+
+  /* ---------------------------------------------------------------- 실기 저장소 */
+  function silgiRecAll() { return store(LS_SILGI) || { jy: {}, ry: {} }; }
+  function silgiRecOf(cert) { var r = silgiRecAll(); return r[cert] || {}; }
+  function recordSilgi(cert, item, grade, pts, my) {
+    var all = silgiRecAll();
+    all[cert] = all[cert] || {};
+    all[cert][item.id] = { g: grade, p: pts, my: String(my || "").slice(0, 600), t: nowISO() };
+    store(LS_SILGI, all);
+  }
+  function delSilgi(cert, id) { var all = silgiRecAll(); if (all[cert]) { delete all[cert][id]; store(LS_SILGI, all); } }
+  function clearSilgi(cert) { var all = silgiRecAll(); all[cert] = {}; store(LS_SILGI, all); }
+  function silgiWrongOf(cert) {
+    var rec = silgiRecOf(cert);
+    return Object.keys(rec).map(function (id) {
+      return { id: id, g: rec[id].g, p: rec[id].p, my: rec[id].my, t: rec[id].t };
+    }).filter(function (x) { return x.g !== "full"; })
+      .sort(function (a, b) { return new Date(b.t) - new Date(a.t); });
+  }
+  function silgiItem(cert, id) {
+    var l = SILGI[cert];
+    for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i];
+    return null;
+  }
+  function normKw(s) {
+    return String(s == null ? "" : s).toLowerCase()
+      .replace(/\s+/g, "").replace(/[(),·ㆍ]/g, "").replace(/[－–—]/g, "-");
+  }
+  function silgiRoundList(cert) {
+    var map = {}, order = [];
+    SILGI[cert].forEach(function (x) {
+      if (!x.r || x.r === "type") return;
+      if (!map[x.r]) { map[x.r] = { r: x.r, label: x.src.replace(/ 복원$/, ""), n: 0 }; order.push(x.r); }
+      map[x.r].n++;
+    });
+    return order.sort(function (a, b) {
+      if (a === "work") return 1;
+      if (b === "work") return -1;
+      return a < b ? 1 : (a > b ? -1 : 0);
+    }).map(function (k) { return map[k]; });
+  }
+
+  /* ---------------------------------------------------------------- 실기 홈 */
+  function renderSilgi(c) {
+    var bank = SILGI[c.id] || [];
+    var rec = silgiRecOf(c.id);
+    var done = Object.keys(rec).length;
+    var wrong = silgiWrongOf(c.id).length;
+    var cats = (SILGI_CATS[c.id] || []).map(function (cat) {
+      var n = bank.filter(function (x) { return x.cat === cat; }).length;
+      return '<button type="button" class="menu-card" data-act="s-start" data-cat="' + esc(cat) + '">' +
+        '<span class="badge-count">' + n + '문항</span>' +
+        '<span class="icon">' + (SILGI_ICON[cat] || "?") + '</span>' +
+        '<span class="card-title">' + esc(cat) + '</span>' +
+        '<span class="card-desc">' + esc(SILGI_DESC[cat] || "") + '</span>' +
+        '<span class="go">풀어보기 →</span></button>';
+    }).join("");
+    var rounds = silgiRoundList(c.id).map(function (r) {
+      return '<button type="button" class="round-card yt" data-act="s-round" data-round="' + esc(r.r) + '">' +
+        '<span class="rc-top"><b>' + esc(r.label) + '</b><span class="rc-date">' + r.n + '문항</span></span>' +
+        '<span class="rc-mid">실기 필답형 복원 문항 전체</span>' +
+        '<span class="rc-go">응시하기 →</span></button>';
+    }).join("");
+    var isWork = c.id === "ry";
+
+    var html = navTabs("silgi");
+    html += '<section class="hero silgi">' +
+      '<div class="hero-top"><span class="pill"><span class="dot"></span>' + esc(c.name) + ' 실기 대비</span>' +
+        '<span class="pill">' + (isWork ? "필답형 + 작업형 " : "필답형 ") + bank.length + '문항</span></div>' +
+      '<h1>직접 써 보고,<br><em>모범답안으로 채점하는 실기</em></h1>' +
+      '<p class="lead">답안을 타이핑하고 모범답안·채점 키워드와 비교해 스스로 채점합니다. ' +
+        (isWork ? "적정·조제, 계산·통계, 분광·구조, 기기분석, 크로마토그래피, 작업형 6개 영역" : "반응식, 계산, 법령·시설, 소화설비, 성질·품명, 작업형 6개 영역") +
+        '을 영역별·회차별·랜덤으로 풀 수 있습니다.</p>' +
+      '<div class="hero-stats">' +
+        '<div class="hero-stat"><b>' + bank.length + '</b><span>실기 문항</span></div>' +
+        '<div class="hero-stat"><b>6영역</b><span>영역별 풀이</span></div>' +
+        '<div class="hero-stat"><b>' + silgiRoundList(c.id).length + '</b><span>복원 회차 세트</span></div>' +
+        '<div class="hero-stat"><b>' + done + '</b><span>내가 푼 문항</span></div>' +
+      '</div></section>';
+
+    html += '<div class="section-head"><h2>실전 모의고사</h2><p>배점을 합산해 100점 만점 60점 기준으로 판정합니다.</p></div>' +
+      '<div class="panel" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">' +
+        '<button class="btn btn-primary btn-lg" type="button" data-act="s-random" data-n="' + (isWork ? 15 : 20) + '">실기 랜덤 ' + (isWork ? 15 : 20) + '문항</button>' +
+        '<button class="btn btn-outline" type="button" data-act="s-random" data-n="30">실기 랜덤 30문항</button>' +
+        '<button class="btn btn-outline" type="button" data-act="s-notes">실기 오답노트 <b style="color:var(--red)">' + wrong + '</b></button>' +
+        '<span style="font-size:12.5px;color:var(--muted)">전 영역에서 고르게 섞어 출제합니다.</span>' +
+      '</div>';
+
+    if (rounds) {
+      html += '<div class="section-head"><h2>회차별 실전 세트</h2><p>실제 시험 문항 구성으로 복원 문항 전체를 풉니다.</p></div>' +
+        '<div class="round-grid">' + rounds + '</div>';
+    }
+    html += '<div class="section-head"><h2>영역별 풀이</h2><p>시험 직전에는 계산·반응식부터 정리하세요.</p></div>' +
+      '<div class="menu-grid">' + cats + '</div>';
+
+    html += '<div class="panel">' +
+      '<h3>실기 채점은 이렇게</h3>' +
+      '<div class="memo-grid2">' +
+        '<div class="memo-card"><h4>1. 직접 답안 작성</h4><ul><li>반응식·계산과정·법령 숫자를 직접 타이핑합니다.</li><li>계산 문제는 식과 단위까지 쓰면 채점이 정확해집니다.</li></ul></div>' +
+        '<div class="memo-card"><h4>2. 키워드 자동 대조</h4><ul><li>[모범답안 & 채점 키워드 확인]을 누르면 키워드가 표시됩니다.</li><li>내 답안에 포함된 키워드 수를 자동으로 세어 참고 점수를 보여줍니다.</li></ul></div>' +
+        '<div class="memo-card"><h4>3. 자가채점</h4><ul><li>맞음(100 %)·부분점수(50 %)·틀림(0 %) 중 선택합니다.</li><li>틀린 문항은 <b>실기 오답노트</b>에 자동 저장됩니다.</li></ul></div>' +
+        '<div class="memo-card"><h4>4. 배점 합산</h4><ul><li>문항 배점 합계로 60점 합격 기준을 판정합니다.</li><li>실제 실기는 100점 만점 60점 이상입니다.</li></ul></div>' +
+      '</div>' +
+      '<div class="memo-note">※ ' + (isWork
+        ? '실기 필답형은 공식 문제지가 공개되지 않아 공개 복원 문항과 응시 후기를 바탕으로 재구성했습니다. 작업형은 큐넷 공개문제(흡광광도법에 의한 인산전량 정량분석)의 과제·요구사항을 기준으로 정리했습니다.'
+        : '실기 필답형은 공식 문제지가 공개되지 않아 공개 복원 문항(2025년 제1~3회)과 출제 유형을 바탕으로 재구성했습니다. 수치는 현행 법령 기준입니다.') +
+      '</div></div>';
+
+    html += '<div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap">' +
+      '<button class="btn btn-ghost btn-sm" type="button" data-act="nav" data-view="memo">암기표 보기</button>' +
+      '<button class="btn btn-ghost btn-sm" type="button" data-act="nav" data-view="home">← 필기 홈</button></div>';
+
+    $main.innerHTML = html;
+  }
+
+  /* ---------------------------------------------------------------- 실기 풀이 */
+  function startSilgi(cat, queue, count) {
+    var cert = S.cert;
+    var bank = SILGI[cert] || [];
+    var list;
+    if (queue) list = queue.slice();
+    else if (cat === "all") list = shuffle(bank).slice(0, count || (cert === "ry" ? 15 : 20));
+    else list = shuffle(bank.filter(function (x) { return x.cat === cat; }));
+    if (!list.length) { toast("출제할 문제가 없습니다."); return; }
+    S.silgi = { queue: list, index: 0, revealed: false, text: "", results: {}, cat: cat || "all" };
+    S.silgiResult = null;
+    S.view = "s-exam";
+    render();
+  }
+  function startSilgiRound(r) {
+    var list = shuffle(SILGI[S.cert].filter(function (x) { return x.r === r; }));
+    if (!list.length) { toast("해당 회차 문제가 없습니다."); return; }
+    startSilgi("round", list);
+  }
+
+  function renderSilgiExam() {
+    var s = S.silgi;
+    if (!s) { S.view = "silgi"; render(); return; }
+    if (s.index >= s.queue.length) { S.view = "s-result"; render(); return; }
+    var item = s.queue[s.index];
+    var rec = s.results[s.index];
+    var got = 0, total = 0;
+    Object.keys(s.results).forEach(function (k) {
+      total += s.queue[k].pts; got += s.results[k].pts;
+    });
+
+    var kwHTML = "", matched = 0;
+    if (s.revealed) {
+      var my = normKw(s.text);
+      matched = item.keys.filter(function (k) { return my.indexOf(normKw(k)) >= 0; }).length;
+      kwHTML = '<div class="kw-box"><div class="kw-head">채점 키워드 <b>' + matched + ' / ' + item.keys.length + '</b> 포함</div>' +
+        '<div class="kws">' + item.keys.map(function (k) {
+          var hit = my.indexOf(normKw(k)) >= 0;
+          return '<span class="kw' + (hit ? " hit" : "") + '">' + esc(k) + '</span>';
+        }).join("") + '</div>' +
+        '<div class="kw-note">키워드 일치율은 참고용입니다. 최종 채점은 아래 버튼으로 직접 선택하세요.</div></div>';
+    }
+
+    var gradeHTML = "";
+    if (s.revealed && !rec) {
+      gradeHTML = '<div class="grade-box"><div class="grade-title">자가채점</div><div class="grade-btns">' +
+        '<button class="btn btn-grade full" type="button" data-act="s-grade" data-g="full">맞음 · ' + item.pts + '점</button>' +
+        '<button class="btn btn-grade part" type="button" data-act="s-grade" data-g="part">부분점수 · ' + Math.round(item.pts / 2) + '점</button>' +
+        '<button class="btn btn-grade none" type="button" data-act="s-grade" data-g="none">틀림 · 0점</button>' +
+        '</div></div>';
+    } else if (rec) {
+      gradeHTML = '<div class="grade-done ' + rec.grade + '">채점 완료 · ' + rec.pts + ' / ' + item.pts + '점 (' +
+        ({ full: "맞음", part: "부분점수", none: "틀림" }[rec.grade]) + ')</div>';
+    }
+
+    var html = navTabs("silgi");
+    html += '<div class="practice-top"><div class="exam-title"><h2>' + esc(item.cat) + '</h2>' +
+        '<span class="tag src-yt">' + esc(item.src) + '</span>' +
+        '<span class="tag subject">' + item.pts + '점</span></div>' +
+        '<div class="practice-progress">' + (s.index + 1) + ' / ' + s.queue.length + ' · 득점 ' + got + '점</div></div>' +
+      '<div class="q-card silgi-card">' +
+        '<div class="q-head"><div class="q-num"><b>' + String(s.index + 1).padStart(2, "0") + '</b><span>/ ' + s.queue.length + '</span></div>' +
+          '<div class="q-tags"><span class="tag">실기 필답형</span><span class="tag">' + item.pts + '점 배점</span></div></div>' +
+        '<p class="q-text">' + nl2br(item.q) + '</p>' +
+        '<div class="answer-area"><label for="silgiInput">내 답안</label>' +
+          '<textarea id="silgiInput" class="answer-input" rows="6" placeholder="답안을 직접 작성하세요. (반응식은 화살표 → 또는 = 사용)">' + esc(s.text) + '</textarea>' +
+          (s.revealed
+            ? '<div class="model-box"><div class="model-head">모범답안</div><div class="model-body">' + nl2br(item.model) + '</div>' +
+                '<div class="model-head" style="margin-top:14px">해설</div><div class="model-body exp">' + nl2br(item.exp) + '</div></div>'
+            : '<div class="text-hint">답안을 작성한 뒤 <b>[모범답안 &amp; 채점 키워드 확인]</b>을 누르세요.</div>') +
+          kwHTML +
+          (s.revealed && !rec ? '<div class="reveal-actions"><button class="btn btn-outline" type="button" data-act="s-hide">답안 가리고 다시 쓰기</button></div>' : '') +
+        '</div>' + gradeHTML +
+        '<div class="q-nav"><div class="side"><button type="button" class="btn btn-outline" data-act="s-prev"' + (s.index === 0 ? " disabled" : "") + '>← 이전</button></div>' +
+          (rec
+            ? '<button type="button" class="btn btn-primary" data-act="s-next">' + (s.index === s.queue.length - 1 ? "결과 보기" : "다음 문제 →") + '</button>'
+            : (!s.revealed
+              ? '<button type="button" class="btn btn-primary" data-act="s-reveal">모범답안 &amp; 채점 키워드 확인</button>'
+              : '<span class="hint-inline">채점 버튼을 선택하면 다음으로 넘어갈 수 있습니다.</span>')) +
+        '</div></div>' +
+      '<div style="margin-top:14px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">' +
+        '<button class="btn btn-ghost btn-sm" type="button" data-act="s-home">← 실기 홈</button>' +
+        '<button class="btn btn-ghost btn-sm" type="button" data-act="s-notes">실기 오답노트</button></div>';
+    $main.innerHTML = html;
+  }
+
+  function renderSilgiResult() {
+    var s = S.silgi;
+    if (!s) { S.view = "silgi"; render(); return; }
+    var total = 0, got = 0, full = 0, part = 0, none = 0;
+    s.queue.forEach(function (it, i) {
+      total += it.pts;
+      var r = s.results[i];
+      if (!r) { none++; return; }
+      got += r.pts;
+      if (r.g === "full") full++; else if (r.g === "part") part++; else none++;
+    });
+    var score = total ? Math.round(got / total * 100) : 0;
+    var passed = score >= 60;
+    var html = navTabs("silgi");
+    html += '<div class="result-hero"><div class="score-ring" style="--pct:' + score + ';--ring-color:' + (passed ? "#0b7a55" : "#d92b3a") + '">' +
+        '<div class="inner"><b>' + score + '</b><span>점 / 100</span></div></div>' +
+      '<div class="result-summary"><span class="result-badge ' + (passed ? "pass" : "fail") + '">' + (passed ? "합격권" : "보완 필요") + '</span>' +
+        '<h2>실기 자가채점 결과</h2>' +
+        '<p>' + s.queue.length + '문항 · ' + got + ' / ' + total + '점. 실제 실기는 100점 만점 60점 이상이 합격입니다.</p>' +
+        '<div class="result-kpis"><div><b>' + full + '</b><span>맞음</span></div><div><b>' + part + '</b><span>부분점수</span></div>' +
+          '<div><b>' + none + '</b><span>틀림</span></div><div><b>' + score + '점</b><span>환산 점수</span></div></div>' +
+      '</div></div>';
+    html += '<div class="panel" style="display:flex;gap:8px;flex-wrap:wrap">' +
+      '<button class="btn btn-primary" type="button" data-act="s-retry-wrong">틀린 문항 다시 풀기</button>' +
+      '<button class="btn btn-outline" type="button" data-act="s-home">실기 홈으로</button>' +
+      '<button class="btn btn-ghost" type="button" data-act="s-notes">실기 오답노트</button></div>';
+    $main.innerHTML = html;
+  }
+
+  function renderSilgiNotes(c) {
+    var list = silgiWrongOf(c.id);
+    var html = navTabs("silgi");
+    html += '<div class="section-head"><div><h2>실기 오답노트 <span style="color:var(--blue)">' + list.length + '</span></h2>' +
+      '<p>자가채점에서 틀림·부분점수로 기록한 문항이 모입니다. 브라우저에만 저장됩니다.</p></div></div>';
+    if (!list.length) {
+      html += '<div class="empty-state"><div class="big">↺</div><h3>기록된 실기 오답이 없습니다</h3>' +
+        '<p>실기 문제를 풀고 자가채점하면 여기에 저장됩니다.</p>' +
+        '<div style="margin-top:18px"><button class="btn btn-primary" type="button" data-act="s-start" data-cat="all">실기 문제 풀기</button></div></div>';
+      $main.innerHTML = html; return;
+    }
+    html += '<div class="panel" style="display:flex;gap:8px;flex-wrap:wrap">' +
+      '<button class="btn btn-primary" type="button" data-act="s-retry-wrong">오답 전체 다시 풀기</button>' +
+      '<button class="btn btn-outline" type="button" data-act="s-home">실기 홈</button>' +
+      '<button class="btn btn-ghost" type="button" data-act="s-clear" style="margin-left:auto">전체 삭제</button></div>';
+    html += list.map(function (w) {
+      var it = silgiItem(c.id, w.id);
+      if (!it) return "";
+      return '<div class="note-item silgi">' +
+        '<div class="meta"><span class="tag subject">' + esc(it.cat) + '</span>' +
+          '<span class="tag src-yt">' + esc(it.src) + '</span>' +
+          '<span class="tag" style="background:#fdecec;color:#b3261e">' + (w.g === "part" ? "부분점수" : "틀림") + ' · ' + w.p + '/' + it.pts + '점</span>' +
+          '<span style="font-size:11.5px;color:var(--muted)">' + esc(dayLabel(w.t)) + '</span></div>' +
+        '<div class="qtext">' + nl2br(it.q) + '</div>' +
+        (w.my ? '<div class="mydraft"><b>내 답안</b><br>' + nl2br(w.my) + '</div>' : '') +
+        '<details class="model-fold"><summary>모범답안 · 해설 보기</summary>' +
+          '<div class="model-body">' + nl2br(it.model) + '</div>' +
+          '<div class="model-body exp">' + nl2br(it.exp) + '</div></details>' +
+        '<div class="row"><span></span><span style="display:flex;gap:6px">' +
+          '<button class="btn btn-outline btn-sm" type="button" data-act="s-solve" data-id="' + esc(it.id) + '">다시 풀기</button>' +
+          '<button class="btn btn-danger btn-sm" type="button" data-act="s-remove" data-id="' + esc(it.id) + '">삭제</button>' +
+        '</span></div></div>';
+    }).join("");
+    $main.innerHTML = html;
+  }
+
+  function silgiGrade(g) {
+    var s = S.silgi;
+    if (!s) return;
+    var item = s.queue[s.index];
+    if (s.results[s.index]) return;
+    var ta = document.getElementById("silgiInput");
+    if (ta) s.text = ta.value;
+    var ratio = g === "full" ? 1 : (g === "part" ? 0.5 : 0);
+    var pts = Math.round(item.pts * ratio);
+    s.results[s.index] = { grade: g, pts: pts };
+    recordSilgi(S.cert, item, g, pts, s.text);
+    if (g === "full") toast("채점 완료 · " + pts + "점");
+    else toast("실기 오답노트에 저장했습니다.");
+    render();
   }
 
   /* ---------------------------------------------------------------- 암기표 */
@@ -1085,6 +1419,58 @@
         renderMemo(CERT[S.cert]);
         return;
       }
+
+      /* ---------------- 실기 ---------------- */
+      case "s-start": startSilgi(el.getAttribute("data-cat") || "all"); return;
+      case "s-round": startSilgiRound(el.getAttribute("data-round")); return;
+      case "s-random": startSilgi("all", null, Number(el.getAttribute("data-n")) || 20); return;
+      case "s-reveal": {
+        var ta = document.getElementById("silgiInput");
+        if (ta) S.silgi.text = ta.value;
+        S.silgi.revealed = true;
+        render();
+        return;
+      }
+      case "s-hide": S.silgi.revealed = false; S.silgi.text = ""; render(); return;
+      case "s-grade": silgiGrade(el.getAttribute("data-g")); return;
+      case "s-next": {
+        var sg = S.silgi;
+        if (!sg) return;
+        if (!sg.results[sg.index]) { toast("채점 버튼을 선택하세요."); return; }
+        sg.index++;
+        sg.revealed = false;
+        sg.text = "";
+        if (sg.index >= sg.queue.length) { S.view = "s-result"; }
+        render();
+        return;
+      }
+      case "s-prev": {
+        var sp = S.silgi;
+        if (sp && sp.index > 0) { sp.index--; sp.revealed = false; sp.text = ""; render(); }
+        return;
+      }
+      case "s-home": S.silgi = null; S.silgiResult = null; go("silgi"); return;
+      case "s-notes": go("s-notes"); return;
+      case "s-solve": {
+        var si = silgiItem(S.cert, el.getAttribute("data-id"));
+        if (si) startSilgi("one", [si]);
+        return;
+      }
+      case "s-remove": delSilgi(S.cert, el.getAttribute("data-id")); renderSilgiNotes(CERT[S.cert]); return;
+      case "s-retry-wrong": {
+        var wl = silgiWrongOf(S.cert).map(function (w) { return silgiItem(S.cert, w.id); }).filter(Boolean);
+        if (!wl.length) { toast("다시 풀 문항이 없습니다."); return; }
+        startSilgi("wrong", shuffle(wl));
+        return;
+      }
+      case "s-clear":
+        modal({
+          title: "실기 오답노트를 모두 삭제할까요?",
+          body: esc(CERT[S.cert].name) + " 실기 오답 기록 " + silgiWrongOf(S.cert).length + "개가 지워집니다. 되돌릴 수 없습니다.",
+          ok: "모두 삭제", danger: true,
+          onOk: function () { clearSilgi(S.cert); renderSilgiNotes(CERT[S.cert]); toast("실기 오답노트를 비웠습니다."); }
+        });
+        return;
       case "modal-close": closeModal(); return;
       case "noop": return;
     }
