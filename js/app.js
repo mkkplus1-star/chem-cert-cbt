@@ -12,7 +12,10 @@
     jy: (window.CC_JY_ROUNDS || []).slice(),
     ng: (window.CC_NG_ROUNDS || []).slice(),
     gj: (window.CC_GJ_ROUNDS || []).slice(),
-    ry: (window.CC_RY_ROUNDS || []).slice()
+    ry: (window.CC_RY_ROUNDS || []).slice(),
+    hg: (window.CC_HG_ROUNDS || []).slice(),
+    sa: (window.CC_SA_ROUNDS || []).slice(),
+    gs: (window.CC_GS_ROUNDS || []).slice()
   };
 
   var SUBJ_JY = [
@@ -52,6 +55,28 @@
     { id: 1, name: "1과목 · 화재이론 및 화재예방", short: "화재이론" },
     { id: 2, name: "2과목 · 위험물의 성질 및 제조소등 안전관리", short: "성질·안전관리" },
     { id: 3, name: "3과목 · 공업경영에 관한 사항", short: "공업경영" }
+  ];
+
+  var SUBJ_HG = [
+    { id: 1, name: "1과목 · 공업합성", short: "공업합성" },
+    { id: 2, name: "2과목 · 반응운전", short: "반응운전" },
+    { id: 3, name: "3과목 · 단위공정관리", short: "단위공정관리" },
+    { id: 4, name: "4과목 · 화공계측제어", short: "화공계측제어" }
+  ];
+  var SUBJ_SA = [
+    { id: 1, name: "1과목 · 산업재해 예방 및 안전보건교육", short: "산업재해예방·교육" },
+    { id: 2, name: "2과목 · 인간공학 및 위험성평가·관리", short: "인간공학·위험성평가" },
+    { id: 3, name: "3과목 · 기계·기구 및 설비 안전관리", short: "기계·설비" },
+    { id: 4, name: "4과목 · 전기설비 안전관리", short: "전기설비" },
+    { id: 5, name: "5과목 · 화학설비 안전관리", short: "화학설비" },
+    { id: 6, name: "6과목 · 건설공사 안전관리", short: "건설공사" }
+  ];
+  var SUBJ_GS = [
+    { id: 1, name: "1과목 · 가스유체역학", short: "가스유체역학" },
+    { id: 2, name: "2과목 · 연소공학", short: "연소공학" },
+    { id: 3, name: "3과목 · 가스설비", short: "가스설비" },
+    { id: 4, name: "4과목 · 가스안전관리", short: "가스안전관리" },
+    { id: 5, name: "5과목 · 가스계측기기", short: "가스계측기기" }
   ];
 
   var SCHED_2027 = { from: "2027-01-05", to: "2027-01-08", label: "2027년 1회 원서접수" };
@@ -125,12 +150,66 @@
       silgiLead: "적정·조제, 계산·통계, 분광·구조, 기기분석, 크로마토그래피, 작업형 6개 영역을 영역별·회차별·랜덤으로 풀 수 있습니다.",
       memoDesc: "기기분석·적정·분광법·통계 공식을 시험 직전에 훑습니다.",
       notice: "<b>수록 기출은 2020~2022년 시행 8회차(5과목 100문항)와 2006~2019년 시행 구 화학분석기사 22회차(4과목 80문항)입니다.</b> 2023년 이후 출제기준은 <b>4과목 · 80문항 · 120분</b>(화학의 이해와 환경안전관리 / 분석계획수립과 분석화학기초 / 화학물질특성분석 / 화학물질구조 및 표면분석)으로 바뀌었습니다. 실전 모의고사에서 <b>현행 4과목 80문항</b> 구성을 따로 제공합니다."
+    },
+    hg: {
+      id: "hg", name: "화공기사", en: "Engineer Chemical Engineering", mark: "工",
+      rounds: ROUNDS.hg, total: 80, minutes: 120,
+      subjects: SUBJ_HG, allSubjects: SUBJ_HG, subjectWord: "과목",
+      pass: { score: 60, each: 40 },
+      passNote: "평균 60점 이상 + 과목별 40점 이상",
+      perNote: "과목별 40점 미만이면 불합격",
+      schedule: SCHED_2027_B,
+      method: "객관식 4지 택일 · 4과목 80문항 · 120분",
+      basis: "2022.1.1~2026.12.31 출제기준 · 4과목(공업합성 / 반응운전 / 단위공정관리 / 화공계측제어)",
+      roundSub: "4과목 80문항",
+      mockDesc: "전 회차에서 4과목별 20문항씩 고르게 뽑아 실전과 같은 80문항을 구성합니다.",
+      silgiWork: true,
+      silgiLead: "필답형 계산(물질·에너지수지, 열·유체, 분리공정, 반응기 설계, 제어계)과 작업형 절차를 영역별로 풀 수 있습니다.",
+      memoDesc: "단위조작·반응공학 공식과 대표 공업공정, 계측제어 핵심을 시험 직전에 훑습니다.",
+      notice: "<b>2022년 1월 1일부터 화공기사 필기는 4과목 80문항·120분</b>으로 바뀌었습니다. 수록 기출은 신 출제기준 시행 이후 2회차(2022년)와 그 이전 5과목 14회차이며, 5과목 회차는 공식 매핑(화공열역학·반응공학 → 반응운전, 단위조작·화학공업양론 → 단위공정관리, 공정제어 → 화공계측제어, 공업화학 → 공업합성)에 따라 4과목으로 재배치했습니다. 실기는 <b>필답형 2시간 + 작업형 4시간</b> 복합형이며 100점 만점 60점 이상이 합격입니다. 실기 문항은 공개 문제지가 아니라 출제기준·출제유형을 바탕으로 정리한 것입니다."
+    },
+    sa: {
+      id: "sa", name: "산업안전기사", en: "Engineer Industrial Safety", mark: "安",
+      rounds: ROUNDS.sa, total: 120, minutes: 180,
+      subjects: SUBJ_SA, allSubjects: SUBJ_SA, subjectWord: "과목",
+      pass: { score: 60, each: 40 },
+      passNote: "평균 60점 이상 + 과목별 40점 이상",
+      perNote: "과목별 40점 미만이면 불합격",
+      schedule: SCHED_2027_B,
+      method: "객관식 4지 택일 · 6과목 120문항 · 180분",
+      basis: "2024.1.1~2026.12.31 출제기준 · 6과목(안재해예방·인간공학·기계·전기·화학설비·건설)",
+      roundSub: "6과목 120문항",
+      mockDesc: "전 회차에서 6과목별 20문항씩 고르게 뽑아 실전과 같은 120문항을 구성합니다.",
+      silgiWork: true,
+      silgiLead: "안전관리·법규, 인간공학·위험성평가, 기계·전기·화학설비·건설안전, 작업형 7개 영역을 영역별·랜덤으로 풀 수 있습니다.",
+      memoDesc: "법규 기준값·설비별 방호장치·과목별 출제 포인트를 시험 직전에 훑습니다.",
+      notice: "<b>현재(2026년 시행분) 산업안전기사 필기는 6과목 120문항·180분</b>이고, <b>2027년 1월 1일 시행분부터는 전기설비·화학설비가 한 과목으로 합쳐져 5과목 100문항·150분</b>이 됩니다(합격기준은 과목당 40점·평균 60점). 응시하는 회차의 큐넷 공고와 출제기준을 꼭 확인하세요. 실기는 <b>산업안전관리실무</b> 복합형(필답형 90분 55점 + 작업형 45점)으로 치르고 100점 만점 60점 이상이 합격입니다. 실기 문항은 출제기준·출제유형을 바탕으로 정리한 것입니다."
+    },
+    gs: {
+      id: "gs", name: "가스기사", en: "Engineer Gas", mark: "瓦",
+      rounds: ROUNDS.gs, total: 100, minutes: 150,
+      subjects: SUBJ_GS, allSubjects: SUBJ_GS, subjectWord: "과목",
+      pass: { score: 60, each: 40 },
+      passNote: "평균 60점 이상 + 과목별 40점 이상",
+      perNote: "과목별 40점 미만이면 불합격",
+      schedule: SCHED_2027_B,
+      method: "객관식 4지 택일 · 5과목 100문항 · 150분",
+      basis: "현행 출제기준 · 5과목(가스유체역학 / 연소공학 / 가스설비 / 가스안전관리 / 가스계측기기)",
+      roundSub: "5과목 100문항",
+      mockDesc: "전 회차에서 5과목별 20문항씩 고르게 뽑아 실전과 같은 100문항을 구성합니다.",
+      silgiWork: true,
+      silgiLead: "가스설비, 연소·폭발, 가스안전관리, 계측·제어, 작업형 5개 영역을 영역별·랜덤으로 풀 수 있습니다.",
+      memoDesc: "연소 계산·폭발범위·설비별 안전장치·계측기기 원리를 시험 직전에 훑습니다.",
+      notice: "<b>가스기사 필기는 5과목 100문항·150분</b>(과목당 20문항·30분)이고 과목별 40점 이상·평균 60점 이상이면 합격입니다. 실기는 <b>가스 실무</b> 복합형(필답형 60점 + 작업형 40점)으로 치르고 100점 만점 60점 이상이 합격입니다. 실기 문항은 공개 문제지가 아니라 출제기준·출제유형을 바탕으로 정리한 것이며, 수치는 고압가스안전관리법령 현행 기준으로 다시 확인하세요."
     }
   };
   CERT.jy.mocks = ["60문항"];
   CERT.ng.mocks = ["60문항"];
   CERT.gj.mocks = ["60문항"];
   CERT.ry.mocks = ["5과목 100문항", "4과목 80문항"];
+  CERT.hg.mocks = ["80문항"];
+  CERT.sa.mocks = ["120문항"];
+  CERT.gs.mocks = ["100문항"];
 
   Object.keys(CERT).forEach(function (k) {
     var c = CERT[k];
@@ -140,6 +219,9 @@
         if (k === "jy") r.sub = "단일 과목";
         else if (k === "ng") r.sub = "3과목 60문항";
         else if (k === "gj") r.sub = r.src === "최근 회차 복원" ? "복원 문항" : "3과목 60문항";
+        else if (k === "hg") r.sub = "4과목 80문항";
+        else if (k === "sa") r.sub = "6과목 120문항";
+        else if (k === "gs") r.sub = "5과목 100문항";
         else r.sub = (r.src && r.src.indexOf("구") >= 0) ? "구 4과목" : "5과목";
       }
       r.qs.forEach(function (q) {
@@ -155,18 +237,29 @@
     jy: (window.CC_SILGI_JY || []).slice(),
     ng: (window.CC_SILGI_NG || []).slice(),
     gj: (window.CC_SILGI_GJ || []).slice(),
-    ry: (window.CC_SILGI_RY || []).slice()
+    ry: (window.CC_SILGI_RY || []).slice(),
+    hg: (window.CC_SILGI_HG || []).slice(),
+    sa: (window.CC_SILGI_SA || []).slice(),
+    gs: (window.CC_SILGI_GS || []).slice()
   };
   var SILGI_CATS = {
     jy: ["반응식", "계산", "법령·시설", "소화설비", "성질·품명", "작업형"],
     ng: ["반응식", "계산", "법령·시설", "소화설비", "성질·품명"],
     gj: ["반응식", "계산", "법령·시설", "소화설비", "성질·품명", "작업형"],
-    ry: ["적정·조제", "계산·통계", "분광·구조", "기기분석", "크로마토그래피", "작업형"]
+    ry: ["적정·조제", "계산·통계", "분광·구조", "기기분석", "크로마토그래피", "작업형"],
+    hg: ["물질·에너지수지", "열·유체", "분리공정", "반응기", "계측·제어", "안전·작업형"],
+    sa: ["안전관리·법규", "인간공학·위험성평가", "기계안전", "전기안전", "화학설비안전", "건설안전", "작업형"],
+    gs: ["가스설비", "연소·폭발", "가스안전관리", "계측·제어", "작업형"]
   };
   var SILGI_ICON = {
     "반응식": "≡", "계산": "∑", "법령·시설": "§", "소화설비": "◈", "성질·품명": "◆",
     "적정·조제": "⚗", "계산·통계": "∑", "분광·구조": "▤", "기기분석": "⚙",
-    "크로마토그래피": "⊟", "작업형": "⌬"
+    "크로마토그래피": "⊟", "작업형": "⌬",
+    "물질·에너지수지": "⚖", "열·유체": "♨", "분리공정": "⇅", "반응기": "⚗",
+    "계측·제어": "◉", "안전·작업형": "⌬",
+    "안전관리·법규": "§", "인간공학·위험성평가": "☰", "기계안전": "⚙",
+    "전기안전": "⚡", "화학설비안전": "◈", "건설안전": "⌂",
+    "가스설비": "◍", "연소·폭발": "♨", "가스안전관리": "§", "계측·제어": "◉"
   };
   var SILGI_DESC = {
     "반응식": "제1~6류 대표 물질의 연소·분해·물 반응식을 완성합니다.",
@@ -179,7 +272,22 @@
     "계산·통계": "농도 환산, 신뢰구간, 검량선, 유효숫자를 다룹니다.",
     "분광·구조": "UV-Vis·AAS·IR·NMR 스펙트럼으로 구조와 농도를 해석합니다.",
     "기기분석": "원자화·광원·검출기·열분석 등 기기의 원리와 구성을 확인합니다.",
-    "크로마토그래피": "GC·HPLC의 컬럼·검출기·분리 파라미터를 정리합니다."
+    "크로마토그래피": "GC·HPLC의 컬럼·검출기·분리 파라미터를 정리합니다.",
+    "물질·에너지수지": "증류탑 D/B, 건조·증발량, 열량을 수지로 계산합니다.",
+    "열·유체": "LMTD, 전열면적, 레이놀즈수, 마찰손실, 펌프 동력을 계산합니다.",
+    "분리공정": "Fenske 최소단수, 환류비, 흡수 액가스비를 계산합니다.",
+    "반응기": "CSTR·PFR 부피, 전화율, 체류시간, 촉매 유효인자를 다룹니다.",
+    "계측·제어": "1·2차계 응답, 오버슈트, PID, 제어밸브, P&ID 표기를 확인합니다.",
+    "안전·작업형": "PSM·HAZOP, 펌프 기동, 정비 작업의 안전 절차를 점검합니다.",
+    "안전관리·법규": "재해조치·교육·위원회 등 산업안전보건법 조문을 확인합니다.",
+    "인간공학·위험성평가": "위험성평가 4단계, 근골격계, 작업장 설계 원칙을 정리합니다.",
+    "기계안전": "프레스·크레인·연삭기·로봇의 방호장치를 설비별로 확인합니다.",
+    "전기안전": "감전 요인, 접지·누전차단기, 정전기, 방폭구조를 정리합니다.",
+    "화학설비안전": "연소·폭발, MSDS, PSM, 안전밸브와 소화 원리를 확인합니다.",
+    "건설안전": "추락·붕괴·낙하 방지와 비계·흙막이 기준을 점검합니다.",
+    "가스설비": "정압기, 안전밸브, 저장탱크, 압축기 구조를 확인합니다.",
+    "연소·폭발": "이론공기량, 폭발범위, 최소산소농도, 폭연·폭굉을 다룹니다.",
+    "가스안전관리": "용기 취급, 누출검사, 과충전 방지, 초동조치를 점검합니다."
   };
 
   var LS_CERT = "cc.cert.v1";
@@ -390,7 +498,7 @@
     var html = "";
     html += '<section class="hero">' +
       '<div class="hero-top"><span class="pill"><span class="dot"></span>2027년 1회 대비 · 필기 CBT</span>' +
-      '<span class="pill">4종목 필기 ' + totalQ.toLocaleString() + '문항 · 실기 ' + totalS + '문항</span></div>' +
+      '<span class="pill">' + certs.length + '종목 필기 ' + totalQ.toLocaleString() + '문항 · 실기 ' + totalS + '문항</span></div>' +
       "<h1>" + c.name + " 필기,<br><em>실제 기출로 OMR까지</em> 한 번에</h1>" +
       '<p class="lead">' + c.rounds.length + "회차 " + qN.toLocaleString() + "문항의 공개 기출을 실제 시험과 같은 OMR 답안지로 풉니다. " +
       "제출하면 즉시 채점되고 " + (c.subjectWord === "구간" ? "구간별" : "과목별") + " 정답률·문항별 해설·오답노트까지 이어집니다.</p>" +
@@ -406,11 +514,11 @@
       certs.map(function (k) { return certPick(CERT[k]); }).join("") +
       "</div>";
 
-    /* 일정 (4종목) */
+    /* 일정 (2027년 1회) */
     html += '<div class="sched">' +
       '<div class="sched-item"><span>위험물기능사 · 기능장 · 2027년 1회 원서접수</span><b>2027. 1. 5(화) ~ 1. 8(금)</b>' +
         "<em class=\"" + (dday("2027-01-05") <= 30 ? "hot" : "") + "\">" + ddText("2027-01-05") + "</em></div>" +
-      '<div class="sched-item"><span>위험물산업기사 · 화학분석기사 · 2027년 1회 원서접수</span><b>2027. 1. 18(월) ~ 1. 21(목)</b>' +
+      '<div class="sched-item"><span>위험물산업기사 · 화공 · 산업안전 · 가스 · 화학분석기사</span><b>2027. 1. 18(월) ~ 1. 21(목)</b>' +
         "<em class=\"" + (dday("2027-01-18") <= 30 ? "hot" : "") + "\">" + ddText("2027-01-18") + "</em></div>" +
       "</div>";
 
@@ -419,7 +527,7 @@
       "<p>" + c.method + " · " + c.passNote + "</p></div></div>";
     html += '<div class="menu-grid">' +
       menuCard("rounds", "📚", "기출 회차 모의고사", roundsN + "개 회차를 실제 시험 시간(" + c.minutes + "분)으로 풉니다.", roundsN + "회차") +
-      menuCard("mock", "🎯", "실전 랜덤 모의고사", c.mockDesc, c.mocks.length > 1 ? "2가지 구성" : "60문항") +
+      menuCard("mock", "🎯", "실전 랜덤 모의고사", c.mockDesc, c.mocks.length > 1 ? "2가지 구성" : c.total + "문항") +
       menuCard("practice", "✏️", "연습 모드", "회차·" + c.subjectWord + "·오답 범위를 골라 한 문항씩 정답과 해설을 바로 확인합니다.", "즉시 해설") +
       menuCard("silgi", "✍️", "실기 (" + (c.silgiWork ? "필답형·작업형" : "필답형") + ")",
         "실기 " + (SILGI[c.id] || []).length + "문항. 직접 답안을 쓰고 모범답안·채점 키워드로 자가채점합니다.", "자가채점") +
@@ -449,6 +557,9 @@
     /* 안내 */
     html += noticeBox(c);
 
+    /* 제휴 추천 */
+    html += affiliateBlock(c);
+
     $main.innerHTML = html;
   }
   function certPick(c) {
@@ -472,6 +583,40 @@
       '<span class="go">시작하기 →</span></button>';
   }
   function tile(v, l) { return '<div class="stat-tile"><b>' + v + "</b><span>" + l + "</span></div>"; }
+
+  /* ---------------------------------------------------------------- 제휴 추천 */
+  var PARTNER_ID = "AF5031829";
+  var AFF_DISCLOSURE = "이 포스팅(페이지)은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.";
+  var AFF = {
+    jy: [{ t: "2027 에듀윌 위험물기능사 필기 2주끝장", s: "이론+기출 압축 정리", u: "https://link.coupang.com/a/i4GpUN8mfk", p: "에듀윌" }],
+    ng: [{ t: "2027 에듀윌 위험물산업기사 필기 2주끝장", s: "무료특강 포함", u: "https://link.coupang.com/a/i4GrAWvPy0", p: "에듀윌" }],
+    gj: [{ t: "2026 시대에듀 위험물기능장 필기 한권으로 끝내기", s: "필기 단기 완성", u: "https://link.coupang.com/a/i4GsTXoYhg", p: "시대에듀" }],
+    ry: [{ t: "한번에 합격하는 화학분석기사 필기", s: "이론+기출 한 권", u: "https://link.coupang.com/a/i4GxKavbMW", p: "성안당" }],
+    hg: [{ t: "2027 정나나의 화공기사 필기 세트", s: "CBT 모의고사 5회분 제공", u: "https://link.coupang.com/a/i4GubJn8M0", p: "예문사" }],
+    sa: [{ t: "2027 에듀윌 산업안전기사 필기 한권끝장", s: "이론편+기출문제편 세트", u: "https://link.coupang.com/a/i4GvpBgeey", p: "에듀윌" }],
+    gs: [{ t: "2027 가스기사 필기 총정리", s: "이론+과년도", u: "https://link.coupang.com/a/i4GwDvZC1I", p: "일진사" }]
+  };
+  var AFF_CALC = { t: "카시오 공학용 계산기 FX-570ES PLUS 2nd", s: "시험장 반입 가능 기종", u: "https://link.coupang.com/a/i4Gy7v3Zmu", p: "카시오" };
+
+  function affiliateBlock(c) {
+    var own = AFF[c.id] || [];
+    var items = own.concat([AFF_CALC]);
+    var html = '<section class="aff">' +
+      '<div class="section-head"><div><h2>합격 대비 추천 수험서 · 공학용 계산기</h2>' +
+      '<p>' + esc(c.name) + ' 수험서와 시험장에서 쓸 수 있는 계산기를 골랐습니다. 구매는 쿠팡에서 이루어집니다.</p></div></div>' +
+      '<p class="aff-disc">' + AFF_DISCLOSURE + '</p>' +
+      '<div class="aff-grid">' + items.map(function (it) {
+        return '<a class="aff-card" href="' + it.u + '" target="_blank" rel="noopener noreferrer sponsored">' +
+          '<span class="aff-cat">' + esc(it.p) + '</span>' +
+          '<span class="aff-title">' + esc(it.t) + '</span>' +
+          '<span class="aff-sub">' + esc(it.s) + '</span>' +
+          '<span class="aff-go">쿠팡에서 보기 →</span></a>';
+      }).join("") + "</div>" +
+      '<p class="aff-note">가격·재고는 쿠팡 판매 페이지 기준이며, 링크를 누르면 쿠팡으로 이동합니다. 본 학습 콘텐츠와 수험서의 내용은 별개입니다.</p>' +
+      "</section>";
+    return html;
+  }
+
   function noticeBox(c) {
     return '<div class="notice info"><span class="ico">ℹ️</span><div>' + c.notice + "</div></div>";
   }
@@ -839,7 +984,6 @@
     /* 문항별 해설 */
     html += '<div class="section-head"><div><h2>문항별 채점 · 해설</h2><p>틀린 문항은 자동으로 오답노트에 저장되었습니다.</p></div>' +
       '<button class="btn btn-outline btn-sm" type="button" data-act="review-all">해설 모두 펼치기</button></div>';
-
     html += '<div id="reviewList">' + e.qs.map(function (q, i) {
       var picked = e.answers[i];
       var ok = picked === q.a - 1;
@@ -855,11 +999,14 @@
           (q.l ? '<span class="tag law">법령·수치 참고</span>' : "") +
           (q.r ? '<span class="tag">정답률 ' + esc(q.r) + "</span>" : "") +
         "</div>" +
-        '<div class="review-ans">내 답 <b>' + myAns + "</b> · 정답 <b>" + (q.a) + "번 " + esc(q.o[q.a - 1] || "") + "</b></div>" +
+        '<div class="review-ans">내 답 <b>' + myAns + "</b> · 정답 <b>" + (q.a) + "번 " + fmt(q.o[q.a - 1] || "") + "</b></div>" +
         '<div class="review-exp">' + (q.e ? fmt(q.e) : '<span style="color:var(--muted)">이 문항은 공개된 해설이 없습니다. 정답과 보기를 참고하세요.</span>') + "</div>" +
         '<button class="btn btn-outline btn-sm review-toggle" type="button" data-act="review-toggle" data-i="' + i + '">해설 보기</button>' +
         "</div>";
     }).join("") + "</div>";
+
+    /* 제휴 추천 (결과·채점 화면) */
+    html += affiliateBlock(c);
 
     $main.innerHTML = html;
   }
@@ -972,7 +1119,7 @@
       var ok = picked === q.a - 1;
       html += '<div class="answer-box ' + (ok ? "ok" : "ng") + '">' +
         '<div class="verdict">' + (ok ? "✔ 정답입니다" : "✕ 오답입니다") + "</div>" +
-        '<div class="ans-line">정답 ' + q.a + "번 · " + esc(q.o[q.a - 1] || "") + (q.r ? " · 정답률 " + esc(q.r) : "") + "</div>" +
+        '<div class="ans-line">정답 ' + q.a + "번 · " + fmt(q.o[q.a - 1] || "") + (q.r ? " · 정답률 " + esc(q.r) : "") + "</div>" +
         '<div class="exp">' + (q.e ? fmt(q.e) : '<span style="color:var(--muted)">공개된 해설이 없는 문항입니다.</span>') + "</div></div>";
     }
 
@@ -1027,13 +1174,14 @@
           '<span class="tag">' + w[qid].c + "회 틀림</span>" +
           '<span class="tag">' + esc(dayLabel(w[qid].t)) + "</span></div>" +
           '<div class="qtext">' + (q.n) + ". " + fmt(q.q) + "</div>" +
-          '<div class="review-ans">정답 <b>' + q.a + "번 " + esc(q.o[q.a - 1] || "") + "</b></div>" +
+          '<div class="review-ans">정답 <b>' + q.a + "번 " + fmt(q.o[q.a - 1] || "") + "</b></div>" +
           '<div class="row"><div style="display:flex;gap:8px">' +
             '<button class="btn btn-outline btn-sm" type="button" data-act="wrong-open" data-qid="' + esc(qid) + '">문항 풀기</button>' +
             '<button class="btn btn-ghost btn-sm" type="button" data-act="wrong-del" data-qid="' + esc(qid) + '">삭제</button>' +
           "</div></div></div>";
       }).join("");
     }
+    html += affiliateBlock(c);
     $main.innerHTML = html;
   }
 
@@ -1096,7 +1244,7 @@
     var rounds = silgiRoundList(c.id).map(function (r) {
       return '<button type="button" class="round-card yt" data-act="s-round" data-round="' + esc(r.r) + '">' +
         '<span class="rc-top"><b>' + esc(r.label) + '</b><span class="rc-date">' + r.n + '문항</span></span>' +
-        '<span class="rc-mid">실기 필답형 복원 문항 전체</span>' +
+        '<span class="rc-mid">실기 필답형 문항 전체</span>' +
         '<span class="rc-go">응시하기 →</span></button>';
     }).join("");
     var isWork = !!c.silgiWork;
@@ -1109,8 +1257,8 @@
       '<p class="lead">답안을 타이핑하고 모범답안·채점 키워드와 비교해 스스로 채점합니다. ' + c.silgiLead + '</p>' +
       '<div class="hero-stats">' +
         '<div class="hero-stat"><b>' + bank.length + '</b><span>실기 문항</span></div>' +
-        '<div class="hero-stat"><b>6영역</b><span>영역별 풀이</span></div>' +
-        '<div class="hero-stat"><b>' + silgiRoundList(c.id).length + '</b><span>복원 회차 세트</span></div>' +
+        '<div class="hero-stat"><b>' + (SILGI_CATS[c.id] || []).length + '영역</b><span>영역별 풀이</span></div>' +
+        '<div class="hero-stat"><b>' + (rounds.length || "출제유형") + '</b><span>' + (rounds.length ? "복원 회차 세트" : "출제기준 기반") + '</span></div>' +
         '<div class="hero-stat"><b>' + done + '</b><span>내가 푼 문항</span></div>' +
       '</div></section>';
 
