@@ -1241,7 +1241,8 @@
         '<span class="card-desc">' + esc(SILGI_DESC[cat] || "") + '</span>' +
         '<span class="go">풀어보기 →</span></button>';
     }).join("");
-    var rounds = silgiRoundList(c.id).map(function (r) {
+    var roundList = silgiRoundList(c.id);
+    var rounds = roundList.map(function (r) {
       return '<button type="button" class="round-card yt" data-act="s-round" data-round="' + esc(r.r) + '">' +
         '<span class="rc-top"><b>' + esc(r.label) + '</b><span class="rc-date">' + r.n + '문항</span></span>' +
         '<span class="rc-mid">실기 필답형 문항 전체</span>' +
@@ -1258,7 +1259,7 @@
       '<div class="hero-stats">' +
         '<div class="hero-stat"><b>' + bank.length + '</b><span>실기 문항</span></div>' +
         '<div class="hero-stat"><b>' + (SILGI_CATS[c.id] || []).length + '영역</b><span>영역별 풀이</span></div>' +
-        '<div class="hero-stat"><b>' + (rounds.length || "출제유형") + '</b><span>' + (rounds.length ? "복원 회차 세트" : "출제기준 기반") + '</span></div>' +
+        '<div class="hero-stat"><b>' + (roundList.length || "출제유형") + '</b><span>' + (roundList.length ? "복원 회차 세트" : "출제기준 기반") + '</span></div>' +
         '<div class="hero-stat"><b>' + done + '</b><span>내가 푼 문항</span></div>' +
       '</div></section>';
 
