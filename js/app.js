@@ -722,7 +722,7 @@
         "구 화학분석기사 22회차(4과목 80문항)는 회차 목록·연습 모드·오답노트에서 풀 수 있습니다." +
         "</div></div>";
     } else if (c.id === "sa") {
-      html += '<div class="notice info" style="margin-top:18px"><span class="ico">🆕</span><div>' +
+      html += '<div class="notice info" style="margin-top:18px"><span class="ico">ℹ️</span><div>' +
         "<b>2027.1.1 시행 산업안전기사 필기 5과목 구성</b><br>" +
         "1과목 산업재해 예방 및 안전보건교육 / 2과목 인간공학 및 위험성평가·관리 / 3과목 기계·기구 및 설비 안전관리 / " +
         "<b>4과목 전기 및 화학설비 안전관리</b>(기존 4과목 전기설비 + 5과목 화학설비 통합, 20문항) / 5과목 건설공사 안전관리 — 과목당 20문항, 모두 100문항·150분." +
@@ -730,7 +730,7 @@
         "과락도 통합 과목 점수 하나로 판정하므로 전기·화학 한쪽만 버리면 안 됩니다." +
         "</div></div>";
     } else if (c.id === "gs") {
-      html += '<div class="notice info" style="margin-top:18px"><span class="ico">🆕</span><div>' +
+      html += '<div class="notice info" style="margin-top:18px"><span class="ico">ℹ️</span><div>' +
         "<b>2027.1.1 시행 가스기사 필기 4과목 구성</b><br>" +
         "1과목 가스법령활용 / 2과목 가스사고예방관리 / 3과목 가스설비관리 / 4과목 가스특성활용 — 과목당 20문항, 모두 80문항·120분." +
         "<br>기출 재배치: 1과목 ← 구 가스안전관리(법령·시설·검사), 2과목 ← 구 연소공학(연소·폭발), 3과목 ← 구 가스설비, 4과목 ← 구 가스유체역학 + 가스계측기기." +
