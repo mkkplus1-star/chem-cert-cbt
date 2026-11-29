@@ -509,6 +509,9 @@
         '<div class="hero-stat"><b>' + (d > 0 ? "D-" + d : d === 0 ? "D-DAY" : "접수 종료") + "</b><span>" + c.schedule.label + "</span></div>" +
       "</div></section>";
 
+    /* 케미테크 노트 링크 (홈 상단, 슬림) */
+    html += siteLinks();
+
     /* 종목 전환 */
     html += '<div class="cert-switch">' +
       certs.map(function (k) { return certPick(CERT[k]); }).join("") +
@@ -583,6 +586,17 @@
       '<span class="go">시작하기 →</span></button>';
   }
   function tile(v, l) { return '<div class="stat-tile"><b>' + v + "</b><span>" + l + "</span></div>"; }
+
+  /* ---------------------------------------------------------------- 케미테크 노트 링크 */
+  var NOTE_BLOG = "https://blog.naver.com/chemtechnote";
+  var NOTE_YT = "https://www.youtube.com/@chemtechnote";
+  function siteLinks(tone) {
+    return '<div class="site-link-row' + (tone ? " " + tone : "") + '">' +
+      '<span class="sl-label">케미테크 노트</span>' +
+      '<a class="sl" href="' + NOTE_BLOG + '" target="_blank" rel="noopener">블로그 <i>↗</i></a>' +
+      '<a class="sl" href="' + NOTE_YT + '" target="_blank" rel="noopener">유튜브 <i>↗</i></a>' +
+      "</div>";
+  }
 
   /* ---------------------------------------------------------------- 제휴 추천 */
   var PARTNER_ID = "AF5031829";
@@ -1001,6 +1015,9 @@
       '<button class="btn btn-outline" type="button" data-act="nav" data-view="rounds">회차 목록</button>' +
       '<button class="btn btn-ghost" type="button" data-act="nav" data-view="home">홈</button>' +
       "</div>";
+
+    /* 케미테크 노트 링크 (결과 화면, 슬림) */
+    html += siteLinks("center");
 
     /* 문항별 해설 */
     html += '<div class="section-head"><div><h2>문항별 채점 · 해설</h2><p>틀린 문항은 자동으로 오답노트에 저장되었습니다.</p></div>' +
