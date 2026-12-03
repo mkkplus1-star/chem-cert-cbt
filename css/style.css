@@ -673,8 +673,11 @@ body.exam-mode .site-footer { display: none; }
 .track-tabs {
   display: flex; gap: 4px; background: rgba(255, 255, 255, .1);
   padding: 4px; border-radius: 999px; margin-left: 4px;
+  max-width: 100%; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
 }
+.track-tabs::-webkit-scrollbar { display: none; }
 .track-tabs button {
+  flex: 0 0 auto;
   border: 0; background: transparent; color: #c3d3ea;
   font: inherit; font-size: 13px; font-weight: 700; letter-spacing: -.01em;
   padding: 7px 16px; border-radius: 999px; cursor: pointer; transition: all .16s;
