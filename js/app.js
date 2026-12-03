@@ -638,6 +638,11 @@
     $$("[data-cert]").forEach(function (b) {
       b.classList.toggle("on", b.getAttribute("data-cert") === S.cert);
     });
+    /* 종목이 많아 탭 줄이 넘칠 때 선택한 종목이 보이도록 */
+    var onTab = document.querySelector(".track-tabs button.on");
+    if (onTab && onTab.scrollIntoView) {
+      try { onTab.scrollIntoView({ inline: "center", block: "nearest", behavior: "auto" }); } catch (e) {}
+    }
     window.scrollTo({ top: 0, behavior: "auto" });
     document.body.classList.toggle("track-silgi", S.view === "silgi" || S.view === "s-exam" || S.view === "s-result" || S.view === "s-notes");
     if (S.view === "home") renderHome(c);

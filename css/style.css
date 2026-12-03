@@ -680,7 +680,7 @@ body.exam-mode .site-footer { display: none; }
   flex: 0 0 auto;
   border: 0; background: transparent; color: #c3d3ea;
   font: inherit; font-size: 13px; font-weight: 700; letter-spacing: -.01em;
-  padding: 7px 16px; border-radius: 999px; cursor: pointer; transition: all .16s;
+  padding: 6px 11px; border-radius: 999px; cursor: pointer; transition: all .16s;
 }
 .track-tabs button:hover { color: #fff; }
 .track-tabs button.on { background: #fff; color: var(--navy); }
