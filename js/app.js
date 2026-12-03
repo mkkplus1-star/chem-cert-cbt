@@ -302,6 +302,7 @@
       perNote: "과목별 40점 미만이면 불합격",
       schedule: SCHED_2027_B,
       reform: "2026.1.1 개편 · 4과목 80문항·120분",
+      reformTag: "2026 개편",
       method: "객관식 4지 택일 · 4과목 80문항 · 120분 (2026.1.1~)",
       basis: "2026.1.1~2030.12.31 출제기준 · 4과목(대기환경관리 / 연소공학 / 대기오염방지기술 / 대기오염공정시험기준). 수록 기출은 2025년까지의 5과목 구성",
       roundSub: "5과목 100문항 (2025년까지 기출)",
@@ -320,6 +321,7 @@
       perNote: "과목별 40점 미만이면 불합격",
       schedule: SCHED_2027_B,
       reform: "2025.1.1 개편 · 4과목 80문항·120분",
+      reformTag: "2025 개편",
       method: "객관식 4지 택일 · 4과목 80문항 · 120분 (2025.1.1~)",
       basis: "2025.1.1~2029.12.31 출제기준 · 4과목(수질오염개론 / 상하수도계획 / 수질오염방지기술 / 수질오염 공정시험기준). 수록 기출은 2024년까지의 5과목 구성",
       roundSub: "5과목 100문항 (2024년까지 기출)",
@@ -338,6 +340,7 @@
       perNote: "과목별 40점 미만이면 불합격",
       schedule: SCHED_2027_B,
       reform: "2026.1.1 개편 · 4과목 80문항·120분",
+      reformTag: "2026 개편",
       method: "객관식 4지 택일 · 4과목 80문항 · 120분 (2026.1.1~)",
       basis: "2026.1.1~2030.12.31 출제기준 · 4과목(폐기물 개론 / 폐기물 재활용 및 자원화 기술 / 폐기물 처분 기술 / 폐기물공정 시험기준). 수록 기출은 2025년까지의 5과목 구성",
       roundSub: "5과목 100문항 (2025년까지 기출)",
@@ -680,7 +683,7 @@
     var html = "";
     html += '<section class="hero">' +
       '<div class="hero-top"><span class="pill"><span class="dot"></span>2027년 1회 대비 · 필기 CBT</span>' +
-      '<span class="pill">' + certs.length + '종목 필기 ' + totalQ.toLocaleString() + '문항 · 실기 ' + totalS + '문항</span></div>' +
+      '<span class="pill">' + certs.length + '종목 필기 ' + totalQ.toLocaleString() + '문항 · 실기 ' + totalS.toLocaleString() + '문항</span></div>' +
       "<h1>" + c.name + " 필기,<br><em>실제 기출로 OMR까지</em> 한 번에</h1>" +
       '<p class="lead">' + c.rounds.length + "회차 " + qN.toLocaleString() + "문항의 공개 기출을 실제 시험과 같은 OMR 답안지로 풉니다. " +
       "제출하면 즉시 채점되고 " + (c.subjectWord === "구간" ? "구간별" : "과목별") + " 정답률·문항별 해설·오답노트까지 이어집니다.</p>" +
@@ -750,7 +753,7 @@
   function certPick(c) {
     return '<button type="button" class="cert-pick ' + c.id + (S.cert === c.id ? " on" : "") + '" data-act="cert" data-cert="' + c.id + '">' +
       '<span class="ci">' + c.mark + "</span>" +
-      '<span class="ct"><b>' + c.name + (c.reform ? '<i class="rf">2027 개편</i>' : "") + "</b><span>" + c.method + "</span></span>" +
+      '<span class="ct"><b>' + c.name + (c.reform ? '<i class="rf">' + (c.reformTag || "2027 개편") + '</i>' : "") + "</b><span>" + c.method + "</span></span>" +
       '<span class="cnt">' + c.rounds.length + "회차 · " + c.bank.length.toLocaleString() + "문항</span></button>";
   }
   function ddText(dateStr) {
@@ -791,10 +794,10 @@
     hg: [{ t: "2027 정나나의 화공기사 필기 세트", s: "CBT 모의고사 5회분 제공", u: "https://link.coupang.com/a/i4GubJn8M0", p: "예문사" }],
     sa: [{ t: "2027 에듀윌 산업안전기사 필기 한권끝장", s: "이론편+기출문제편 세트", u: "https://link.coupang.com/a/i4GvpBgeey", p: "에듀윌" }],
     gs: [{ t: "2027 가스기사 필기 총정리", s: "이론+과년도", u: "https://link.coupang.com/a/i4GwDvZC1I", p: "일진사" }],
-    wi: [{ t: "산업위생관리기사 필기 최신 수험서", s: "쿠팡에서 최신판 검색", u: "https://www.coupang.com/np/search?q=" + encodeURIComponent("산업위생관리기사 필기") + "&lptag=AF5031829", p: "쿠팡 검색" }],
-    da: [{ t: "대기환경기사 필기 최신 수험서", s: "쿠팡에서 최신판 검색", u: "https://www.coupang.com/np/search?q=" + encodeURIComponent("대기환경기사 필기") + "&lptag=AF5031829", p: "쿠팡 검색" }],
-    su: [{ t: "수질환경기사 필기 최신 수험서", s: "쿠팡에서 최신판 검색", u: "https://www.coupang.com/np/search?q=" + encodeURIComponent("수질환경기사 필기") + "&lptag=AF5031829", p: "쿠팡 검색" }],
-    pw: [{ t: "폐기물처리기사 필기 최신 수험서", s: "쿠팡에서 최신판 검색", u: "https://www.coupang.com/np/search?q=" + encodeURIComponent("폐기물처리기사 필기") + "&lptag=AF5031829", p: "쿠팡 검색" }]
+    wi: [{ t: "산업위생관리기사 필기 수험서·기출문제집", s: "쿠팡에서 최신판 검색", u: "https://www.coupang.com/np/search?q=" + encodeURIComponent("산업위생관리기사 필기") + "&lptag=AF5031829", p: "쿠팡" }],
+    da: [{ t: "대기환경기사 필기 수험서·기출문제집", s: "쿠팡에서 최신판 검색", u: "https://www.coupang.com/np/search?q=" + encodeURIComponent("대기환경기사 필기") + "&lptag=AF5031829", p: "쿠팡" }],
+    su: [{ t: "수질환경기사 필기 수험서·기출문제집", s: "쿠팡에서 최신판 검색", u: "https://www.coupang.com/np/search?q=" + encodeURIComponent("수질환경기사 필기") + "&lptag=AF5031829", p: "쿠팡" }],
+    pw: [{ t: "폐기물처리기사 필기 수험서·기출문제집", s: "쿠팡에서 최신판 검색", u: "https://www.coupang.com/np/search?q=" + encodeURIComponent("폐기물처리기사 필기") + "&lptag=AF5031829", p: "쿠팡" }]
   };
   var AFF_CALC = { t: "카시오 공학용 계산기 FX-570ES PLUS 2nd", s: "시험장 반입 가능 기종", u: "https://link.coupang.com/a/i4Gy7v3Zmu", p: "카시오" };
 
