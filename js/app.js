@@ -515,7 +515,7 @@
     m["Ts"] = "T<sub>s</sub>";
     return m;
   })();
-  var CHEM_RE = new RegExp("(?<![A-Za-z0-9])(" + CHEMS.join("|").replace(/[()]/g, "\\$&") + "|Ts)(?![A-Za-z0-9])", "g");
+  var CHEM_RE = new RegExp("(?<![A-Za-z])(" + CHEMS.join("|").replace(/[()]/g, "\\$&") + "|Ts)(?![A-Za-z0-9])", "g");
 
   function fmt(s) {
     var imgs = [];
@@ -772,7 +772,7 @@
     html += '<div class="section-head"><div><h2>' + c.name + " 학습 메뉴</h2>" +
       "<p>" + c.method + " · " + c.passNote + "</p></div></div>";
     html += '<div class="menu-grid">' +
-      menuCard("rounds", "📚", "기출 회차 모의고사", roundsN + "개 회차를 기출 당시 시험 시간(" + c.minutes + "분)으로 풉니다.", roundsN + "회차") +
+      menuCard("rounds", "📚", "기출 회차 모의고사", roundsN + "개 회차를 기출 당시 시험 시간(" + roundMinuteRange(c) + ")으로 풉니다.", roundsN + "회차") +
       menuCard("mock", "🎯", "실전 랜덤 모의고사", c.mockDesc, c.mocks.length > 1 ? "2가지 구성" : c.total + "문항") +
       menuCard("practice", "✏️", "연습 모드", "회차·" + c.subjectWord + "·오답 범위를 골라 한 문항씩 정답과 해설을 바로 확인합니다.", "즉시 해설") +
       menuCard("silgi", "✍️", "실기 (" + (c.silgiWork ? "필답형·작업형" : "필답형") + ")",
@@ -907,6 +907,11 @@
     if (n >= c.total * 0.75) return Math.round(n * (c.minutes / c.total));
     return c.minutes;
   }
+  function roundMinuteRange(c) {
+    var mins = c.rounds.map(function (r) { return roundMinutes(c, r.qs.length); });
+    var mn = Math.min.apply(null, mins), mx = Math.max.apply(null, mins);
+    return mn === mx ? mn + "분" : mn + "~" + mx + "분";
+  }
   function roundSubIds(r) {
     var ids = {}, out = [];
     r.qs.forEach(function (q) { if (!ids[q.s]) { ids[q.s] = 1; out.push(q.s); } });
@@ -949,10 +954,7 @@
     var cnt = c.rounds.map(function (r) { return r.qs.length; });
     var mn = Math.min.apply(null, cnt), mx = Math.max.apply(null, cnt);
     var perTxt = mn === mx ? "회차당 " + mn + "문항" : "회차별 " + mn + "~" + mx + "문항";
-    var minTxt = "";
-    var mins = c.rounds.map(function (r) { return roundMinutes(c, r.qs.length); });
-    var mmn = Math.min.apply(null, mins), mmx = Math.max.apply(null, mins);
-    minTxt = mmn === mmx ? " / " + mmn + "분" : " / " + mmn + "~" + mmx + "분";
+    var minTxt = " / " + roundMinuteRange(c);
     html += '<div class="section-head"><div><h2>' + c.name + " 기출 회차</h2>" +
       "<p>" + c.rounds.length + "회차 · " + c.bank.length.toLocaleString() + "문항 · " + perTxt + minTxt + "</p></div></div>";
     html += '<div class="round-grid">' + c.rounds.map(function (r) {

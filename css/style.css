@@ -1121,3 +1121,9 @@ body.track-silgi .track-tabs button.on { background: #ffd8a8; color: #6b3b00; }
 
 /* 위·아래첨자 */
 sup, sub { font-size: .72em; line-height: 0; }
+
+/* 마지막 종목 탭이 화살표·페이드에 가리지 않도록 끝 여백 확보 (넘칠 때만) */
+.track-nav.overflowing .track-tabs { padding-right: 24px; }
+@media (max-width: 900px) {
+  .track-nav.overflowing .track-tabs { padding-right: 20px; }
+}
