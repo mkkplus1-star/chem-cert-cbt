@@ -1127,3 +1127,12 @@ sup, sub { font-size: .72em; line-height: 0; }
 @media (max-width: 900px) {
   .track-nav.overflowing .track-tabs { padding-right: 20px; }
 }
+
+/* 종목 탭 양끝 페이드를 진하게 — 잘린 글자가 어색하게 보이지 않도록 */
+.track-nav::before, .track-nav::after { width: 26px; top: 2px; bottom: 2px; }
+.track-nav::before { left: 27px; background: linear-gradient(90deg, #0c1f38 30%, rgba(12, 31, 56, 0)); }
+.track-nav::after { right: 27px; background: linear-gradient(270deg, #0c1f38 30%, rgba(12, 31, 56, 0)); }
+@media (max-width: 900px) {
+  .track-nav::before { left: 25px; }
+  .track-nav::after { right: 25px; }
+}
