@@ -1136,3 +1136,17 @@ sup, sub { font-size: .72em; line-height: 0; }
   .track-nav::before { left: 25px; }
   .track-nav::after { right: 25px; }
 }
+
+/* 종목 탭: 스크롤 가능한 쪽은 글자를 페이드로 지워 잘린 글자가 보이지 않게 */
+.track-nav.overflowing.can-right .track-tabs {
+  -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 30px), transparent 100%);
+  mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 30px), transparent 100%);
+}
+.track-nav.overflowing.can-left .track-tabs {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 30px, #000 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 30px, #000 100%);
+}
+.track-nav.overflowing.can-left.can-right .track-tabs {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 30px, #000 calc(100% - 30px), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 30px, #000 calc(100% - 30px), transparent 100%);
+}
