@@ -351,6 +351,9 @@
       notice: "<b>2026년 1월 1일 시행분부터 폐기물처리기사 필기는 4과목 80문항·120분</b>입니다(2025년까지는 5과목 100문항·150분). 폐기물관계법규가 독립 과목에서 빠져 <b>1과목 「폐기물 개론」</b>의 폐기물관련법 항목으로 들어가고, 폐기물처리기술은 <b>재활용 및 자원화 기술</b>, 폐기물소각 및 열회수는 <b>처분 기술</b>로 이름과 범위가 정리됐습니다. 아래 기출 회차는 2025년까지 시행분의 5과목 구성이라 과목 표기가 기출 당시 기준이며, <b>실전 랜덤 모의고사에서 2026 개편 4과목 구성(80문항·120분)</b>을 따로 풀 수 있습니다. 실기는 <b>폐기물처리 실무</b> 필답형(3시간·100점)으로 치르고 60점 이상이 합격입니다. 법령·기준 수치는 출제 당시 조문이므로 응시 전 폐기물관리법 시행규칙의 현행 별표를 확인하세요. 800문항 모두 해설을 수록했습니다."
     }
   };
+  /* 종목 노출 순서 — 상단 종목 탭과 홈 종목 카드가 같은 순서를 쓴다 */
+  var CERT_ORDER = ["jy", "ng", "gj", "hg", "sa", "gs", "ry", "wi", "da", "su", "pw"];
+
   CERT.jy.mocks = ["60문항"];
   CERT.ng.mocks = ["60문항"];
   CERT.gj.mocks = ["60문항"];
@@ -502,10 +505,42 @@
       .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
   }
-  function fmt(s) {
-    return esc(s).replace(/\[\[IMG:([^\]]+)\]\]/g, function (_, p) {
-      return '<img src="' + esc(p) + '" alt="문항 도표" loading="lazy">';
+  /* 화학식 아래첨자 — 원문은 ASCII(H2O)로 두고 화면에서만 아래첨자로 그린다 */
+  var CHEMS = ["(NH4)2SO4", "C6H12O6", "C12H22O11", "CH3COOH", "Na2S2O3", "K2Cr2O7", "Ca(OH)2", "Mg(OH)2", "NaHCO3", "Na2CO3", "H2SO4", "H3PO4", "HNO3", "NH4NO3", "C6H5OH", "KMnO4", "C2H5OH", "CH3OH", "Na2SO4", "CaCO3", "CaSO4", "Al2O3", "Fe2O3", "Fe3O4", "PbO2", "K2CO3", "NaNO3", "KNO3", "CaCl2", "MgCl2", "NH4Cl", "H2O2", "SiO2", "CaO", "CH4", "C3H8", "C4H10", "C2H4", "C2H2", "C6H6", "H2S", "SO2", "SO3", "NO2", "N2O", "NO3", "NH3", "CO2", "H2O", "Cl2", "Br2", "F2", "O3", "O2", "N2", "H2", "I2", "P4", "NaCl", "KCl"];
+  var CHEM_MAP = (function () {
+    var m = {};
+    CHEMS.forEach(function (f) {
+      m[f] = f.charAt(0) + f.slice(1).replace(/[0-9]+/g, function (d) { return "<sub>" + d + "</sub>"; });
     });
+    m["Ts"] = "T<sub>s</sub>";
+    return m;
+  })();
+  var CHEM_RE = new RegExp("(?<![A-Za-z0-9])(" + CHEMS.join("|").replace(/[()]/g, "\\$&") + "|Ts)(?![A-Za-z0-9])", "g");
+
+  function fmt(s) {
+    var imgs = [];
+    var out = esc(s).replace(/\[\[IMG:([^\]]+)\]\]/g, function (_, p) {
+      imgs.push(p);
+      return "\u0001IMG" + (imgs.length - 1) + "\u0001";
+    });
+    /* 10^-3 · m/s^2 · tan^-1 같은 표기를 위첨자로 */
+    out = out.replace(/\^(-?\d+(?:\.\d+)?|[+\-])/g, function (_, p) { return "<sup>" + p + "</sup>"; });
+    /* m3 · cm2 · Nm3 같은 단위 지수를 위첨자로 */
+    out = out.replace(/(^|[^A-Za-z])(km|cm|mm|nm|Nm|m)([23])(?![0-9A-Za-z])/g, function (_, pre, u, d) {
+      return pre + u + (d === "2" ? "²" : "³");
+    });
+    /* 화학식 아래첨자 (H2O → H₂O) */
+    out = out.replace(CHEM_RE, function (t) { return CHEM_MAP[t] || t; });
+    /* 이미지: 원본 크기를 미리 잡고 스켈레톤을 깔아 로딩 중 밀림을 막는다 */
+    out = out.replace(/\u0001IMG(\d+)\u0001/g, function (_, i) {
+      var p = imgs[Number(i)] || "";
+      var sz = (window.CC_IMG_SIZE || {})[p];
+      if (!sz) return '<img src="' + esc(p) + '" alt="문항 도표" loading="lazy" decoding="async">';
+      var dim = ' width="' + sz[0] + '" height="' + sz[1] + '"';
+      var box = ' style="max-width:' + sz[0] + "px;aspect-ratio:" + sz[0] + "/" + sz[1] + '"';
+      return '<span class="img-frame"' + box + '><img src="' + esc(p) + '" alt="문항 도표" loading="lazy" decoding="async"' + dim + "></span>";
+    });
+    return out;
   }
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function nl2br(s) {
@@ -633,6 +668,23 @@
     render();
   }
 
+  /* 상단 종목 탭 — 넘칠 때 좌우 화살표·페이드로 스크롤 가능함을 알린다 */
+  function tabBar() { return document.getElementById("trackTabs"); }
+  function tabsScroll(dir) {
+    var el = tabBar(); if (!el) return;
+    var step = Math.max(150, Math.round(el.clientWidth * 0.7));
+    if (el.scrollBy) el.scrollBy({ left: dir * step, behavior: "smooth" });
+    else el.scrollLeft += dir * step;
+  }
+  function updateTabNav() {
+    var el = tabBar(); if (!el || !el.parentNode) return;
+    var nav = el.parentNode;
+    var max = el.scrollWidth - el.clientWidth;
+    nav.classList.toggle("overflowing", max > 2);
+    nav.classList.toggle("can-left", el.scrollLeft > 2);
+    nav.classList.toggle("can-right", max - el.scrollLeft > 2);
+  }
+
   function render() {
     var c = CERT[S.cert];
     $$("[data-cert]").forEach(function (b) {
@@ -643,6 +695,7 @@
     if (onTab && onTab.scrollIntoView) {
       try { onTab.scrollIntoView({ inline: "center", block: "nearest", behavior: "auto" }); } catch (e) {}
     }
+    updateTabNav();
     window.scrollTo({ top: 0, behavior: "auto" });
     document.body.classList.toggle("track-silgi", S.view === "silgi" || S.view === "s-exam" || S.view === "s-result" || S.view === "s-notes");
     if (S.view === "home") renderHome(c);
@@ -682,7 +735,7 @@
     var best = bestOf(c.id);
     var wc = wrongCount(c.id);
     var roundsN = c.rounds.length, qN = c.bank.length;
-    var totalQ = 0, totalS = 0, certs = Object.keys(CERT);
+    var totalQ = 0, totalS = 0, certs = CERT_ORDER.filter(function (k) { return !!CERT[k]; });
     certs.forEach(function (k) { totalQ += CERT[k].bank.length; totalS += (SILGI[k] || []).length; });
 
     var html = "";
@@ -848,16 +901,65 @@
   }
 
   /* ---------------------------------------------------------------- 회차 목록 */
+  /* 회차 실제 문항 수에 맞춘 시험 시간 — 기출 회차 문항 수가 현행 구성과 다르면 비례로 환산한다 */
+  function roundMinutes(c, n) {
+    if (!n) return c.minutes;
+    if (n >= c.total * 0.75) return Math.round(n * (c.minutes / c.total));
+    return c.minutes;
+  }
+  function roundSubIds(r) {
+    var ids = {}, out = [];
+    r.qs.forEach(function (q) { if (!ids[q.s]) { ids[q.s] = 1; out.push(q.s); } });
+    return out;
+  }
+  /* 그 회차 문항이 실제로 쓰는 과목 목록 (구 화학분석기사 회차는 구 4과목으로 표시) */
+  function roundSubjectsOf(c, r) {
+    var all = c.allSubjects || c.subjects;
+    var list = roundSubIds(r).map(function (id) {
+      for (var i = 0; i < all.length; i++) if (all[i].id === id) return all[i];
+      return null;
+    }).filter(Boolean);
+    if (list.length) return list;
+    return (r.subs && r.subs.length) ? r.subs : c.subjects;
+  }
+  /* 회차 카드 하단 과목 표기 — 카드마다 실제 문항 데이터에서 계산한다 */
+  function roundSubLabel(c, r) {
+    if (c.id === "hg" && r.qs.length === 100) return "구 5과목 → 4과목 재배치";
+    if (r.src === "최근 회차 복원") return "복원 문항";
+    var ids = roundSubIds(r);
+    if (c.subjectWord === "구간") return "단일 과목";
+    if (c.id === "ry" && ids.every(function (k) { return k >= 6; })) return "구 4과목";
+    return ids.length + "과목";
+  }
+  /* 구(2022년 이전) 5과목 100문항 회차 — 원래 과목 구간(20문항)으로도 나눠 볼 수 있게 한다 */
+  function roundBlockGroups(c, r) {
+    if (!r || c.id !== "hg" || r.qs.length !== 100) return null;
+    var out = [];
+    for (var i = 0; i < 5; i++) {
+      var from = i * 20 + 1, to = from + 19;
+      out.push({ id: "n" + (i + 1), from: from, to: to, short: from + "~" + to + "번", name: "구 " + (i + 1) + "과목 (" + from + "~" + to + "번)", count: 0 });
+    }
+    r.qs.forEach(function (q) {
+      for (var i = 0; i < out.length; i++) if (q.n >= out[i].from && q.n <= out[i].to) { out[i].count++; break; }
+    });
+    return out;
+  }
   function renderRounds(c) {
     var html = navTabs("rounds");
+    var cnt = c.rounds.map(function (r) { return r.qs.length; });
+    var mn = Math.min.apply(null, cnt), mx = Math.max.apply(null, cnt);
+    var perTxt = mn === mx ? "회차당 " + mn + "문항" : "회차별 " + mn + "~" + mx + "문항";
+    var minTxt = "";
+    var mins = c.rounds.map(function (r) { return roundMinutes(c, r.qs.length); });
+    var mmn = Math.min.apply(null, mins), mmx = Math.max.apply(null, mins);
+    minTxt = mmn === mmx ? " / " + mmn + "분" : " / " + mmn + "~" + mmx + "분";
     html += '<div class="section-head"><div><h2>' + c.name + " 기출 회차</h2>" +
-      "<p>" + c.rounds.length + "회차 · " + c.bank.length.toLocaleString() + "문항 · 회차당 " +
-      Math.round(c.bank.length / Math.max(1, c.rounds.length)) + "문항 / " + c.minutes + "분</p></div></div>";
+      "<p>" + c.rounds.length + "회차 · " + c.bank.length.toLocaleString() + "문항 · " + perTxt + minTxt + "</p></div></div>";
     html += '<div class="round-grid">' + c.rounds.map(function (r) {
       var noex = r.qs.filter(function (q) { return !q.e; }).length;
       return '<button type="button" class="round-card' + (r.src === "최근 회차 복원" ? " yt" : "") + '" data-act="start-round" data-round="' + r.id + '">' +
         '<span class="rc-top"><b>' + esc(r.label) + "</b><span class=\"rc-date\">" + String(r.date || "").replace(/-/g, ".") + "</span></span>" +
-        '<span class="rc-mid">' + r.qs.length + "문항 · " + c.minutes + "분 · " + esc(r.sub || c.roundSub) + "</span>" +
+        '<span class="rc-mid">' + r.qs.length + "문항 · " + roundMinutes(c, r.qs.length) + "분 · " + esc(roundSubLabel(c, r)) + "</span>" +
         '<span class="rc-mid">' + (noex ? "해설 " + (r.qs.length - noex) + "문항 제공" : "전 문항 해설 수록") + "</span>" +
         '<span class="rc-go">시험 시작 →</span></button>';
     }).join("") + "</div>";
@@ -985,7 +1087,7 @@
     var qs = r.qs.map(function (q) { return q; });
     startExam({
       mode: "round", title: r.label + " 기출",
-      qs: qs, minutes: c.minutes, subjects: r.subs || c.subjects
+      qs: qs, minutes: roundMinutes(c, qs.length), subjects: roundSubjectsOf(c, r)
     });
   }
 
@@ -1119,8 +1221,12 @@
 
     html += '<div class="exam-layout"><div>' +
       '<div class="exam-progress" style="max-width:none;margin-bottom:14px">' +
-        '<div class="progress-bar"><i style="width:' + pct(answered, e.qs.length) + '%"></i></div>' +
-        '<div class="label"><span>진행 ' + (e.idx + 1) + " / " + e.qs.length + "</span><span>답안 " + answered + " · 표시 " + flagged + "</span></div>" +
+        '<div class="progress-duo">' +
+          '<div class="progress-bar pos"><i style="width:' + pct(e.idx + 1, e.qs.length) + '%"></i></div>' +
+          '<div class="progress-bar marked"><i style="width:' + pct(answered, e.qs.length) + '%"></i></div>' +
+        "</div>" +
+        '<div class="label"><span><i class="lg pos"></i>문항 위치 ' + (e.idx + 1) + " / " + e.qs.length + "</span>" +
+        "<span><i class=\"lg marked\"></i>답안 마킹 " + answered + " / " + e.qs.length + " · 표시 " + flagged + "</span></div>" +
       "</div>" +
       '<div class="q-card">' +
         '<div class="q-head"><div class="q-num"><b>' + (e.idx + 1) + '</b><span>/ ' + e.qs.length + "</span></div>" +
@@ -1285,7 +1391,7 @@
       (r.wrongList.length ? '<button class="btn btn-dark" type="button" data-act="solve-wrong-list">틀린 ' + r.wrongList.length + "문항 다시 풀기</button>" : "") +
       '<button class="btn btn-outline" type="button" data-act="nav" data-view="wrong">오답노트 보기</button>' +
       '<button class="btn btn-outline" type="button" data-act="nav" data-view="rounds">회차 목록</button>' +
-      '<button class="btn btn-ghost" type="button" data-act="nav" data-view="home">홈</button>' +
+      '<button class="btn btn-outline" type="button" data-act="nav" data-view="home">홈</button>' +
       "</div>";
 
     /* 케미테크 노트 링크 (결과 화면, 슬림) */
@@ -1336,13 +1442,9 @@
           }).join("") +
         "</div></div>" +
       '<div class="setup-box"><h4>' + (c.subjectWord === "구간" ? "구간" : "과목") + " 범위</h4>" +
-        '<p class="hint">' + (c.subjectWord === "구간" ? "문항 번호 20문항 단위 구간입니다." : "과목별로 골라 풉니다.") + "</p>" +
-        '<div class="chips" data-group="subj">' +
-          '<button type="button" class="chip on" data-act="p-filter" data-group="subj" data-value="all">전체</button>' +
-          (c.allSubjects || c.subjects).map(function (s) {
-            return '<button type="button" class="chip" data-act="p-filter" data-group="subj" data-value="' + s.id + '">' + esc(s.short || s.name) + "</button>";
-          }).join("") +
-        "</div>" +
+        '<p class="hint" id="pSubjHint">' + (c.subjectWord === "구간" ? "문항 번호 20문항 단위 구간입니다." : "회차를 고르면 그 회차의 실제 과목 구성으로 바뀝니다.") + "</p>" +
+        '<div class="chips" data-group="subj" id="pSubjChips">' + practiceSubjChipsHTML() + "</div>" +
+        '<div id="pBlockChips"></div>' +
         '<div class="setup-box" style="border:0;padding:12px 0 0;margin-top:6px"><h4>문항 상태</h4>' +
         '<div class="chips" data-group="scope">' +
           '<button type="button" class="chip on" data-act="p-filter" data-group="scope" data-value="all">전체 문항</button>' +
@@ -1370,10 +1472,65 @@
     var w = wrongOf(S.cert);
     return c.bank.filter(function (q) {
       if (f.round !== "all" && q.rid !== f.round) return false;
-      if (f.subj !== "all" && String(q.s) !== String(f.subj)) return false;
+      if (f.subj !== "all" && !matchPracticeSubj(q, f.subj)) return false;
       if (f.scope === "wrong" && !w[q.qid]) return false;
       return true;
     });
+  }
+
+  function practiceRound() {
+    var c = CERT[S.cert], f = S.practice && S.practice.filter;
+    if (!f || f.round === "all") return null;
+    for (var i = 0; i < c.rounds.length; i++) if (c.rounds[i].id === f.round) return c.rounds[i];
+    return null;
+  }
+  function practiceBlocks() {
+    var c = CERT[S.cert], r = practiceRound();
+    return roundBlockGroups(c, r);
+  }
+  function matchPracticeSubj(q, v) {
+    if (String(v).charAt(0) === "n") {
+      var blocks = practiceBlocks() || [];
+      for (var i = 0; i < blocks.length; i++) if (blocks[i].id === v) return q.n >= blocks[i].from && q.n <= blocks[i].to;
+      return false;
+    }
+    return String(q.s) === String(v);
+  }
+  /* 회차를 고른 상태면 그 회차에 실제로 있는 과목만, 전체면 종목 전체 과목을 보여 준다 */
+  function practiceSubjChipsHTML() {
+    var c = CERT[S.cert];
+    var r = practiceRound();
+    var groups = [];
+    var scope = r ? r.qs : c.bank;
+    var list = (c.allSubjects || c.subjects);
+    roundSubIds({ qs: scope }).forEach(function (id) {
+      var s = null;
+      for (var i = 0; i < list.length; i++) if (list[i].id === id) s = list[i];
+      groups.push({ id: String(id), short: (s && (s.short || s.name)) || ("과목 " + id), n: scope.filter(function (q) { return q.s === id; }).length });
+    });
+    var html = '<button type="button" class="chip on" data-act="p-filter" data-group="subj" data-value="all">전체 <span class="n">' + scope.length + "</span></button>" +
+      groups.map(function (g) {
+        return '<button type="button" class="chip" data-act="p-filter" data-group="subj" data-value="' + esc(g.id) + '">' + esc(g.short) +
+          ' <span class="n">' + g.n + "</span></button>";
+      }).join("");
+    var hint = document.getElementById("pSubjHint");
+    if (hint) hint.textContent = r
+      ? (c.id === "hg" && r.qs.length === 100
+        ? "이 회차는 2022년 이전 5과목 100문항을 현행 4과목으로 재배치했습니다. 아래 구 5과목 구간으로도 나눌 수 있습니다."
+        : "이 회차(" + r.qs.length + "문항)의 실제 과목 구성입니다.")
+      : (c.subjectWord === "구간" ? "문항 번호 20문항 단위 구간입니다." : "회차를 고르면 그 회차의 실제 과목 구성으로 바뀝니다.");
+    var box = document.getElementById("pBlockChips");
+    if (box) {
+      var blocks = roundBlockGroups(c, r);
+      box.innerHTML = blocks
+        ? '<p class="hint" style="margin-top:10px">구 5과목 구간</p><div class="chips" data-group="subj">' +
+          blocks.map(function (b) {
+            return '<button type="button" class="chip" data-act="p-filter" data-group="subj" data-value="' + b.id + '">' + esc(b.short) +
+              ' <span class="n">' + b.count + "</span></button>";
+          }).join("") + "</div>"
+        : "";
+    }
+    return html;
   }
 
   function startPractice(qs, title) {
@@ -1487,7 +1644,7 @@
           '<div class="review-ans">정답 <b>' + q.a + "번 " + fmt(q.o[q.a - 1] || "") + "</b></div>" +
           '<div class="row"><div style="display:flex;gap:8px">' +
             '<button class="btn btn-outline btn-sm" type="button" data-act="wrong-open" data-qid="' + esc(qid) + '">문항 풀기</button>' +
-            '<button class="btn btn-ghost btn-sm" type="button" data-act="wrong-del" data-qid="' + esc(qid) + '">삭제</button>' +
+            '<button class="btn btn-danger btn-sm" type="button" data-act="wrong-del" data-qid="' + esc(qid) + '">삭제</button>' +
           "</div></div></div>";
       }).join("");
     }
@@ -1842,6 +1999,7 @@
 
     switch (act) {
       case "cert": setCert(el.getAttribute("data-cert")); return;
+      case "tabs-scroll": tabsScroll(Number(el.getAttribute("data-dir")) || 1); return;
       case "nav": go(el.getAttribute("data-view")); return;
 
       case "start-round": startRound(el.getAttribute("data-round")); return;
@@ -1892,6 +2050,11 @@
         $$('[data-act="p-filter"][data-group="' + g + '"]').forEach(function (b) { b.classList.remove("on"); });
         el.classList.add("on");
         S.practice.filter[g] = v;
+        if (g === "round") {
+          S.practice.filter.subj = "all";
+          var chips = document.getElementById("pSubjChips");
+          if (chips) chips.innerHTML = practiceSubjChipsHTML();
+        }
         updatePCount();
         return;
       }
@@ -2032,10 +2195,31 @@
   });
 
   /* ---------------------------------------------------------------- 시작 */
+  /* 이미지가 다 그려지면 스켈레톤을 끈다 */
+  document.addEventListener("load", function (ev) {
+    var t = ev.target;
+    if (t && t.tagName === "IMG" && t.parentNode && t.parentNode.classList && t.parentNode.classList.contains("img-frame")) {
+      t.parentNode.classList.add("loaded");
+    }
+  }, true);
+
   document.getElementById("brandBtn").addEventListener("click", function () { go("home"); });
   document.getElementById("homeBtn").addEventListener("click", function () { go("home"); });
+
+  /* 상단 탭을 종목 카드와 같은 순서로 맞춘다 */
+  (function () {
+    var el = tabBar();
+    if (!el) return;
+    CERT_ORDER.forEach(function (k) {
+      var b = el.querySelector('[data-cert="' + k + '"]');
+      if (b) el.appendChild(b);
+    });
+    el.addEventListener("scroll", updateTabNav, { passive: true });
+    window.addEventListener("resize", updateTabNav);
+  })();
 
   var saved = store(LS_CERT);
   S.cert = CERT[saved] ? saved : "jy";
   render();
+  setTimeout(updateTabNav, 120);
 })();

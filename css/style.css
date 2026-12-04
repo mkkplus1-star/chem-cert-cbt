@@ -1040,3 +1040,84 @@ body.track-silgi .track-tabs button.on { background: #ffd8a8; color: #6b3b00; }
   .aff-bar-sub { display: none; }
   .aff-bar-disc { font-size: 10px; }
 }
+
+/* ==========================================================================
+   2026-12-05 정비 — 종목 탭 스크롤 안내 · 로고 줄바꿈 · 카드 그리드 · 이미지 CLS
+   ========================================================================== */
+
+/* 로고 서브텍스트가 단어 중간에서 끊기지 않도록 */
+.brand { flex: 0 0 auto; }
+.brand-text { min-width: 0; }
+.brand-text b, .brand-text span { white-space: nowrap; }
+
+/* 상단 종목 탭: 넘칠 때 좌우 화살표 + 가장자리 페이드 */
+.track-nav {
+  position: relative; display: flex; align-items: center; gap: 4px;
+  flex: 1 1 auto; min-width: 0; margin-left: 4px;
+}
+.track-nav .track-tabs { margin-left: 0; }
+.track-arrow {
+  display: none; flex: 0 0 auto; align-items: center; justify-content: center;
+  width: 26px; height: 26px; padding: 0; border-radius: 50%;
+  background: rgba(255, 255, 255, .14); color: #fff;
+  border: 1px solid rgba(255, 255, 255, .22);
+  font-size: 16px; line-height: 1; font-weight: 700;
+}
+.track-arrow:hover { background: rgba(255, 255, 255, .26); }
+.track-nav.overflowing.can-left .track-arrow.left,
+.track-nav.overflowing.can-right .track-arrow.right { display: inline-flex; }
+.track-nav::before, .track-nav::after {
+  content: ""; position: absolute; top: 3px; bottom: 3px; width: 20px; z-index: 2;
+  pointer-events: none; opacity: 0; transition: opacity .16s;
+}
+.track-nav::before { left: 28px; background: linear-gradient(90deg, rgba(12, 31, 56, .95), rgba(12, 31, 56, 0)); }
+.track-nav::after { right: 28px; background: linear-gradient(270deg, rgba(12, 31, 56, .95), rgba(12, 31, 56, 0)); }
+.track-nav.can-left::before { opacity: 1; }
+.track-nav.can-right::after { opacity: 1; }
+
+@media (max-width: 900px) {
+  .track-nav { order: 3; width: 100%; margin: 2px 0 8px; }
+  .track-nav .track-tabs { width: auto; flex: 1 1 auto; margin: 0; }
+  .track-nav::before { left: 26px; }
+  .track-nav::after { right: 26px; }
+}
+
+/* 홈 종목 카드: 개수가 홀수면 마지막 카드가 한 줄을 다 쓰도록 */
+.cert-switch > .cert-pick:last-child:nth-child(odd) { grid-column: 1 / -1; }
+@media (min-width: 721px) {
+  .cert-switch > .cert-pick:last-child:nth-child(odd) .ct { max-width: 60%; }
+}
+
+/* 이미지 문항: 원본 비율로 자리를 미리 잡고 로딩 중 스켈레톤 표시 */
+.img-frame {
+  position: relative; display: block; width: 100%; min-height: 44px;
+  margin: 10px 0; border: 1px solid var(--line); border-radius: 8px; background: #fff;
+  overflow: hidden;
+  background-image: linear-gradient(100deg, #eef1f5 28%, #f8fafc 50%, #eef1f5 72%);
+  background-size: 220% 100%;
+  animation: imgShimmer 1.15s linear infinite;
+}
+.img-frame.loaded { animation: none; background-image: none; background-color: #fff; }
+.img-frame img {
+  display: block; width: 100%; height: 100%; max-width: 100%;
+  margin: 0; padding: 0; border: 0; border-radius: 0;
+  object-fit: contain; background: #fff;
+}
+.option .img-frame { margin: 2px 0; }
+@keyframes imgShimmer { from { background-position: 130% 0; } to { background-position: -130% 0; } }
+
+/* 모의고사 진행률: 문항 위치(파랑)와 답안 마킹(초록)을 두 줄로 분리 */
+.progress-duo { display: grid; gap: 4px; }
+.progress-bar.pos i { background: linear-gradient(90deg, #2f6cf0, #1f56d6); }
+.progress-bar.marked { height: 5px; }
+.progress-bar.marked i { background: linear-gradient(90deg, #34b37e, #0b7a55); }
+.exam-progress .label { align-items: center; flex-wrap: wrap; gap: 4px 12px; }
+.exam-progress .label .lg {
+  display: inline-block; width: 7px; height: 7px; border-radius: 2px;
+  margin-right: 5px; vertical-align: 1px;
+}
+.exam-progress .label .lg.pos { background: #2f6cf0; }
+.exam-progress .label .lg.marked { background: #0b7a55; }
+
+/* 위·아래첨자 */
+sup, sub { font-size: .72em; line-height: 0; }
