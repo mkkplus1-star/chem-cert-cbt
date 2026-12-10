@@ -196,48 +196,39 @@ gtag('event','affiliate_click',{link_url:h,page_path:location.pathname,link_text
 <style>
 .prg-cta{max-width:980px;margin:0 auto;padding:6px 22px 30px}
 .prg-cta .prg-eyebrow{margin:0 0 10px;font-size:12.5px;font-weight:700;color:#8a7a55;letter-spacing:-.01em;font-family:inherit}
-.prg-cta .prg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;align-items:stretch}
-.prg-cta a{display:flex;align-items:center;gap:14px;padding:15px 18px;background:#fffaef;border:1px solid #f1dcae;border-left:4px solid #f0a92b;border-radius:14px;text-decoration:none;color:#1b2a3a;font-family:inherit;transition:transform .15s ease,box-shadow .15s ease}
+.prg-cta .prg-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;align-items:stretch}
+.prg-cta a{display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;gap:10px;padding:16px 18px;background:#fffaef;border:1px solid #f1dcae;border-left:4px solid #f0a92b;border-radius:14px;text-decoration:none;color:#1b2a3a;font-family:inherit;transition:transform .15s ease,box-shadow .15s ease}
 .prg-cta a:hover,.prg-cta a:focus-visible{transform:translateY(-1px);box-shadow:0 10px 24px -14px rgba(15,30,46,.4);outline:none}
-.prg-cta .ico{font-size:23px;line-height:1;flex:0 0 auto}
-.prg-cta .txt{flex:1;min-width:0}
-.prg-cta .txt b{display:block;font-size:15px;letter-spacing:-.01em}
-.prg-cta .txt span{display:block;margin-top:3px;font-size:13px;line-height:1.5;color:#6b6149;word-break:keep-all}
-.prg-cta .go{flex:0 0 auto;padding:9px 14px;border-radius:999px;background:#f0a92b;color:#2a1c00;font-size:13px;font-weight:700;white-space:nowrap}
+.prg-cta .head{display:flex;align-items:center;gap:9px;min-width:0}
+.prg-cta .ico{font-size:22px;line-height:1;flex:0 0 auto}
+.prg-cta .head b{font-size:15px;letter-spacing:-.01em;word-break:keep-all}
+.prg-cta .desc{display:block;flex:1 1 auto;font-size:13px;line-height:1.55;color:#6b6149;word-break:keep-all}
+.prg-cta .go{flex:0 0 auto;align-self:stretch;padding:9px 14px;border-radius:999px;background:#f0a92b;color:#2a1c00;font-size:13px;font-weight:700;text-align:center;white-space:nowrap}
 .prg-cta a.hazmat{background:#f2faf5;border-color:#c9ecd7;border-left-color:#16a34a}
-.prg-cta a.hazmat .txt span{color:#4f6a5b}
+.prg-cta a.hazmat .desc{color:#4f6a5b}
 .prg-cta a.hazmat .go{background:#16a34a;color:#fff}
 .prg-cta a.chem{background:#f1f8fd;border-color:#c9e3f7;border-left-color:#0891b2}
-.prg-cta a.chem .txt span{color:#4a6478}
+.prg-cta a.chem .desc{color:#4a6478}
 .prg-cta a.chem .go{background:#0891b2;color:#fff}
-@media(max-width:760px){.prg-cta .prg-grid{grid-template-columns:1fr}}
-@media(max-width:560px){.prg-cta{padding:4px 14px 24px}.prg-cta a{flex-wrap:wrap;align-items:flex-start;gap:8px 12px}.prg-cta .txt{flex:1 1 200px}.prg-cta .go{width:100%;text-align:center}}
+@media(max-width:860px){.prg-cta .prg-grid{grid-template-columns:1fr}}
+@media(max-width:560px){.prg-cta{padding:4px 14px 24px}.prg-cta a{padding:14px 16px}}
 </style>
 <section class="prg-cta" aria-label="웹게임 안내">
   <p class="prg-eyebrow">잠깐 쉬어가기 · 문제 풀다 지칠 때 직접 해보는 웹게임</p>
   <div class="prg-grid">
     <a href="https://mkkplus1-star.github.io/pro-reporter-game/" target="_blank" rel="noopener">
-      <span class="ico" aria-hidden="true">🎮</span>
-      <span class="txt">
-        <b>프로신고러 키우기</b>
-        <span>불법 주정차·꽁초 투기 빌런을 잡고 백수에서 대통령까지. 법령 퀴즈 생활 시뮬레이션.</span>
-      </span>
+      <span class="head"><span class="ico" aria-hidden="true">🎮</span><b>프로신고러 키우기</b></span>
+      <span class="desc">불법 주정차·꽁초 투기 빌런을 잡고 백수에서 대통령까지. 법령 퀴즈 생활 시뮬레이션.</span>
       <span class="go">게임 하러 가기 →</span>
     </a>
     <a class="hazmat" href="https://mkkplus1-star.github.io/hazmat-expert-game/" target="_blank" rel="noopener">
-      <span class="ico" aria-hidden="true">🦺</span>
-      <span class="txt">
-        <b>위험물 전문가 키우기</b>
-        <span>제1~6류 기출·법령 판단 퀴즈로 수습에서 화공안전기술사·국가안전 총괄수석까지. 현장 순찰 시뮬레이션.</span>
-      </span>
+      <span class="head"><span class="ico" aria-hidden="true">🦺</span><b>위험물 전문가 키우기</b></span>
+      <span class="desc">제1~6류 기출·법령 판단 퀴즈로 수습에서 화공안전기술사·국가안전 총괄수석까지. 현장 순찰 시뮬레이션.</span>
       <span class="go">게임 하러 가기 →</span>
     </a>
     <a class="chem" href="https://mkkplus1-star.github.io/chem-career-game/" target="_blank" rel="noopener">
-      <span class="ico" aria-hidden="true">🧪</span>
-      <span class="txt">
-        <b>화학 전공 커리어 키우기</b>
-        <span>화학 전공 신입생에서 그룹 CEO·석좌교수·노벨화학상까지. 학점·자격증·진로 관문을 뚫는 커리어 시뮬레이션.</span>
-      </span>
+      <span class="head"><span class="ico" aria-hidden="true">🧪</span><b>화학 전공 커리어 키우기</b></span>
+      <span class="desc">화학 전공 신입생에서 그룹 CEO·석좌교수·노벨화학상까지. 학점·자격증·진로 관문을 뚫는 커리어 시뮬레이션.</span>
       <span class="go">게임 하러 가기 →</span>
     </a>
   </div>
